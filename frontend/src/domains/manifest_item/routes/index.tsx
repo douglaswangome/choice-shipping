@@ -1,0 +1,39 @@
+import { ManifestItemProvider } from '@/domains/manifest_item/context.tsx';
+import { createRoute, Outlet } from '@tanstack/react-router';
+import { rootRoute } from '@/router.tsx';
+import { Home } from '@/domains/manifest_item/routes/home.tsx';
+import { viewRoute } from '@/domains/manifest_item/routes/view.tsx';
+import { ManifestProvider } from '@/domains/manifest/context.tsx';
+import { PartyProvider } from '@/domains/party/context.tsx';
+
+function ManifestItemLayout() {
+	const filters = routes.useSearch();
+
+	return (
+		<ManifestItemProvider filters={filters}>
+			<ManifestProvider filters={{}}>
+				<PartyProvider filters={{}}>
+					<Outlet />
+				</PartyProvider>
+			</ManifestProvider>
+		</ManifestItemProvider>
+	)
+}
+
+export const routes = createRoute({
+	getParentRoute: () => rootRoute,
+	path: "/manifest_items",
+	component: ManifestItemLayout,
+})
+
+const indexRoute = createRoute({
+	getParentRoute: () => routes,
+	path: "/",
+	component: Home,
+})
+
+export const routeTree = routes.addChildren([
+	indexRoute,
+	viewRoute,
+])
+

@@ -1,0 +1,75 @@
+export interface ExtractedParty {
+	name: string;
+	contact: string | null;
+}
+
+export interface ExtractedPort {
+	city: string | null;
+	country: string | null;
+}
+
+export interface ExtractedGood {
+	name: string;
+	quantity: number;
+	unit_of_measure: string;
+}
+
+export interface ExtractedManifestItem {
+	hbl: string;
+	marks: string;
+	shipping_orders: string[];
+	shipper: ExtractedParty;
+	goods: ExtractedGood[];
+	quantity: number;
+	cbm: number;
+	weight: number;
+	consignee: ExtractedParty;
+	destination_port: ExtractedPort;
+	amount: number;
+	deposit: number;
+	need_delivery: boolean;
+	remarks: string | null;
+}
+
+export type Manifest = {
+	id: string;
+	name: string;
+	groupage: boolean;
+	remarks: string | null;
+	date: string; // YYYY-MM-DD
+}
+
+export interface ManifestHeader {
+	name: string;
+	groupage: boolean;
+	remarks: string | null;
+	date: string; // YYYY-MM-DD
+}
+
+export interface ManifestPageData {
+	page_number: number;
+	header: ManifestHeader | null; // null on continuation pages
+	items: ExtractedManifestItem[];
+}
+
+export interface SSEPageEvent {
+	type: 'page';
+	total_pages: number;
+	data: ManifestPageData;
+}
+
+export interface SSEErrorEvent {
+	type: 'error';
+	page_number: number;
+	total_pages: number;
+	message: string;
+}
+
+export interface SSEDoneEvent {
+	type: 'done';
+	total_pages: number;
+	processed_pages: number;
+	skipped_pages: number;
+}
+
+export type SSEEvent = SSEPageEvent | SSEErrorEvent | SSEDoneEvent;

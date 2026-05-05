@@ -1,0 +1,52 @@
+package routes
+
+import (
+	"github.com/douglaswangome/choice_shipping/backend/internal/app"
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/cors"
+)
+
+func SetupRoutes(application *app.Application) *chi.Mux {
+	router := chi.NewRouter()
+
+	router.Use(cors.Handler(cors.Options{
+		AllowedOrigins:   []string{"http://localhost:5173"},
+		AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-CSRF-Token"},
+		ExposedHeaders:   []string{"Link"},
+		AllowCredentials: false,
+		MaxAge:           300,
+	}))
+
+	router.Get("/health", application.HealthCheck)
+
+	router.Post("/manifests/stream", application.ManifestHandler.HandleManifestStream)
+
+	router.Post("/manifests", application.ManifestHandler.HandleCreateManifest)
+	router.Get("/manifests/{id}", application.ManifestHandler.HandleGetManifestByID)
+	router.Get("/manifests", application.ManifestHandler.HandleListManifests)
+	router.Get("/manifests/all", application.ManifestHandler.HandleListAllManifests)
+	router.Post("/manifests/export", application.ManifestHandler.HandleExportManifests)
+
+	router.Get("/parties/{id}", application.PartyHandler.HandleGetPartyByID)
+	router.Get("/parties", application.PartyHandler.HandleListParties)
+	router.Get("/parties/all", application.PartyHandler.HandleListAllParties)
+	router.Post("/parties/export", application.PartyHandler.HandleExportParties)
+
+	router.Get("/dest_ports/{id}", application.DestPortHandler.HandleGetDestPortByID)
+	router.Get("/dest_ports", application.DestPortHandler.HandleListDestPorts)
+	router.Get("/dest_ports/all", application.DestPortHandler.HandleListAllDestPorts)
+	router.Post("/dest_ports/export", application.DestPortHandler.HandleExportDestPorts)
+
+	router.Get("/goods_descriptions/{id}", application.GoodsDescriptionHandler.HandleGetGoodsDescriptionByID)
+	router.Get("/goods_descriptions", application.GoodsDescriptionHandler.HandleListGoodsDescriptions)
+	router.Get("/goods_descriptions/all", application.GoodsDescriptionHandler.HandleListAllGoodsDescriptions)
+	router.Post("/goods_descriptions/export", application.GoodsDescriptionHandler.HandleExportGoodsDescriptions)
+
+	router.Get("/manifest_items/{id}", application.ManifestItemHandler.HandleGetManifestItemByID)
+	router.Get("/manifest_items", application.ManifestItemHandler.HandleListManifestItems)
+	router.Get("/manifest_items/all", application.ManifestItemHandler.HandleListAllManifestItems)
+	router.Post("/manifest_items/export", application.ManifestItemHandler.HandleExportManifestItems)
+
+	return router
+}

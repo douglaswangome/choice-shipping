@@ -1,0 +1,135 @@
+package app
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"time"
+
+	"github.com/douglaswangome/choice_shipping/backend/internal/database"
+	"github.com/douglaswangome/choice_shipping/backend/internal/domains/dest_port"
+	"github.com/douglaswangome/choice_shipping/backend/internal/domains/goods_description"
+	"github.com/douglaswangome/choice_shipping/backend/internal/domains/manifest"
+	"github.com/douglaswangome/choice_shipping/backend/internal/domains/manifest_item"
+	"github.com/douglaswangome/choice_shipping/backend/internal/domains/party"
+	"github.com/douglaswangome/choice_shipping/backend/internal/utils"
+	"github.com/douglaswangome/choice_shipping/backend/migrations"
+	"github.com/joho/godotenv"
+)
+
+type Application struct {
+	StartTime               time.Time
+	Logger                  *log.Logger
+	Database                *sql.DB
+	Environment             string
+	Version                 string
+	ManifestHandler         *manifest.Handler
+	ManifestItemHandler     *manifest_item.Handler
+	PartyHandler            *party.Handler
+	DestPortHandler         *dest_port.Handler
+	GoodsDescriptionHandler *goods_description.Handler
+}
+
+func NewApplication() (*Application, error) {
+	logger := log.New(os.Stdout, "", log.Ldate|log.Ltime|log.Lshortfile)
+
+	env := os.Getenv("APP_ENV")
+	if env == "" {
+		env = "development"
+	}
+
+	if err := godotenv.Load(".env"); err != nil {
+		logger.Printf("Error loading .env file: %s\n", err)
+	}
+
+	aiService, err := manifest.NewAIService()
+	if err != nil {
+		return nil, fmt.Errorf("error initializing AI service: %s", err)
+	}
+
+	db, err := database.Open(logger)
+	if err != nil {
+		return nil, err
+	}
+
+	err = database.MigrateFS(db, migrations.FS, ".")
+	if err != nil {
+		_ = db.Close()
+		return nil, err
+	}
+
+	partyRepository := party.NewPostgresPartyRepository(db)
+	partyHandler := party.NewPartyHandler(logger, partyRepository)
+
+	destPortRepository := dest_port.NewPostgresDestPortRepository(db)
+	destPortHandler := dest_port.NewDestPortHandler(logger, destPortRepository)
+
+	goodsDescriptionRepository := goods_description.NewPostgresGoodsDescriptionRepository(db)
+	goodsDescriptionHandler := goods_description.NewGoodsDescriptionHandler(logger, goodsDescriptionRepository)
+
+	manifestItemRepository := manifest_item.NewPostgresManifestItemRepository(db)
+	manifestItemHandler := manifest_item.NewManifestItemHandler(logger, manifestItemRepository)
+
+	manifestRepository := manifest.NewPostgresManifestRepository(db)
+	manifestHandler := manifest.NewManifestHandler(
+		logger,
+		aiService,
+		manifestRepository,
+		manifestItemRepository,
+		goodsDescriptionRepository,
+		partyRepository,
+		destPortRepository,
+	)
+
+	app := &Application{
+		Logger:                  logger,
+		Environment:             env,
+		Database:                db,
+		StartTime:               time.Now(),
+		Version:                 "0.0.0",
+		ManifestHandler:         manifestHandler,
+		ManifestItemHandler:     manifestItemHandler,
+		PartyHandler:            partyHandler,
+		DestPortHandler:         destPortHandler,
+		GoodsDescriptionHandler: goodsDescriptionHandler,
+	}
+
+	return app, nil
+}
+
+func (app *Application) HealthCheck(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+
+	// Check DB connection
+	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+	defer cancel()
+
+	dbStatus := "up"
+	if err := app.Database.PingContext(ctx); err != nil {
+		dbStatus = "down"
+	}
+
+	latency := time.Since(start).Milliseconds()
+
+	statusCode := http.StatusOK
+	if dbStatus != "up" {
+		statusCode = http.StatusInternalServerError
+	}
+
+	response := map[string]interface{}{
+		"status":      "ok",
+		"environment": app.Environment,
+		"latency":     fmt.Sprintf("%dms", latency),
+		"database": utils.Envelope{
+			"status": dbStatus,
+		},
+		"time":    time.Now(),
+		"uptime":  time.Since(app.StartTime).Seconds(),
+		"version": "0.0.0",
+	}
+
+	_ = utils.WriteJson(w, statusCode, utils.Envelope{"data": response})
+}

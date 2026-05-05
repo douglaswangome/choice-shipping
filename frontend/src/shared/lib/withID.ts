@@ -1,0 +1,1 @@
+export type WithID = { id: number | string }
