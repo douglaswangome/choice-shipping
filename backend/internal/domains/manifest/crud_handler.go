@@ -142,8 +142,7 @@ func (h *Handler) HandleGetManifestByID(w http.ResponseWriter, req *http.Request
 }
 
 func (h *Handler) HandleListManifests(w http.ResponseWriter, req *http.Request) {
-	// Allow filtering by created_at range (expects: created_at=YYYY-MM-DD,YYYY-MM-DD)
-	query := query_params.ReadQueryParams(req, "created_at")
+	query := query_params.ReadQueryParams(req, "date", "groupage", "created_at")
 
 	manifests, count, err := h.Repo.ListManifests(query)
 	if err != nil {
@@ -191,7 +190,7 @@ func (h *Handler) HandleExportManifests(w http.ResponseWriter, req *http.Request
 	}
 
 	// Allow filtering by created_at range (expects: created_at=YYYY-MM-DD,YYYY-MM-DD)
-	query := query_params.ReadQueryParams(req, "created_at")
+	query := query_params.ReadQueryParams(req, "date", "groupage", "created_at")
 
 	manifests, err := h.loadManifestsForExport(body.IDs, query)
 	if err != nil {

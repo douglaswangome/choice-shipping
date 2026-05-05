@@ -14,7 +14,7 @@ export const OPERATIONS = {
 			params: {
 				...returnParams(filters),
 				...(filters.date ? { date: filters.date } : {}),
-				...(filters.groupage ? { groupage: filters.groupage } : {}),
+				...(filters.groupage !== undefined && filters.groupage !== null ? { groupage: filters.groupage } : {}),
 			},
 		});
 		return response.data.manifests;
@@ -31,7 +31,7 @@ export const OPERATIONS = {
 				params: {
 					...returnParams(filters),
 					...(filters.date ? { date: filters.date } : {}),
-					...(filters.groupage ? { groupage: filters.groupage } : {}),
+					...(filters.groupage !== undefined && filters.groupage !== null ? { groupage: filters.groupage } : {}),
 				},
 				responseType: "blob",
 			},
@@ -45,4 +45,3 @@ export const OPERATIONS = {
 		URL.revokeObjectURL(url);
 	},
 }
-

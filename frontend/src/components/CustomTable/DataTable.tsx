@@ -179,7 +179,11 @@ export function DataTable<T, U extends AnyRoute>({
 						}
 						leftSection={<MagnifyingGlassIcon size={16}/>}
 					/>
-					<Popover withArrow withinPortal>
+					<Popover
+						withArrow
+						withinPortal
+						closeOnClickOutside={false}
+					>
 						<Popover.Target>
 							<Button
 								variant={filtersActive ? "light": "default"}

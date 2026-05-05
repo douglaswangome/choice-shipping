@@ -46,7 +46,7 @@ export function Home() {
 			loading={loading}
 			search={{ q: state.q, handleSearch: setSearch }}
 			filters={{
-				value: { created_at: state.created_at },
+				value: { created_at: state.created_at, date: state.date, groupage: state.groupage },
 				children: (
 					<>
 						<BooleanFilter label={"Groupage"} value={state.groupage} setValue={setGroupage}/>
@@ -68,4 +68,3 @@ export function Home() {
 		/>
 	)
 }
-

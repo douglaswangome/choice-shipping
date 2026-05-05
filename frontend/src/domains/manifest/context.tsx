@@ -11,7 +11,13 @@ type ManifestContextType = CustomContextType<Manifest>;
 const ManifestContext = createContext<ManifestContextType | null>(null);
 
 export function ManifestProvider({ children, filters }: CustomContextProps) {
-	const params = useMemo(() => returnParams(filters), [filters]);
+	const params = useMemo(() => {
+		return {
+			...returnParams(filters),
+			...(filters.date ? { date: filters.date } : {}),
+			...(filters.groupage !== undefined && filters.groupage !== null ? { groupage: filters.groupage } : {}),
+		}
+	}, [filters]);
 
 	const query = useQuery({
 		queryKey: ["manifests", params],
@@ -60,4 +66,3 @@ export function useManifestContext() {
 
 	return context;
 }
-
