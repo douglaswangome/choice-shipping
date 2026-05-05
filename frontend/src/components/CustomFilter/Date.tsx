@@ -14,15 +14,15 @@ export function DateFilter({ date, setDate }: Props) {
 			<Text c="dimmed" size={"sm"}>Date</Text>
 			<DatePickerInput
 				clearable
-				placeholder={"YYYY-MM-DD"}
+				placeholder={dayjs().format("YYYY-MM-DD")}
 				leftSection={<CalendarDotsIcon size={16} />}
 				valueFormat={"YYYY-MM-DD"}
 				value={date ? dayjs(date).toDate() : null}
 				onChange={async (d) => {
-					const dateStr = d ? dayjs(d).format('YYYY-MM-DD') : null;
-					await setDate(dateStr);
+					await setDate(d ? dayjs(d).format("YYYY-MM-DD") : null);
+
 				}}
-				popoverProps={{ withinPortal: true, trapFocus: false, returnFocus: false }}
+				popoverProps={{ withinPortal: false, trapFocus: false, returnFocus: false }}
 			/>
 		</Stack>
 	);

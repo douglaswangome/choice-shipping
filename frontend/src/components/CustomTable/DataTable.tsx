@@ -182,7 +182,7 @@ export function DataTable<T, U extends AnyRoute>({
 					<Popover
 						withArrow
 						withinPortal
-						closeOnClickOutside={false}
+						keepMounted
 					>
 						<Popover.Target>
 							<Button

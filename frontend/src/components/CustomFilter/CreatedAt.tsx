@@ -26,6 +26,7 @@ export function CreatedAtFilter({ from, to, setCreatedAt }: Props) {
           const to = value[1] ? dayjs(value[1]).format('YYYY-MM-DD') : null;
           await setCreatedAt(from, to);
         }}
+        popoverProps={{ withinPortal: false, trapFocus: false, returnFocus: false }}
         presets={[
           { label: 'Today', value: [dayjs().format('YYYY-MM-DD'), dayjs().format('YYYY-MM-DD')] },
           { label: 'Yesterday', value: [dayjs().subtract(1, 'day').format('YYYY-MM-DD'), dayjs().subtract(1, 'day').format('YYYY-MM-DD')] },

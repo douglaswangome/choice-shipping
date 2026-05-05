@@ -12,6 +12,7 @@ import { CreatedAtFilter } from '@/components/CustomFilter/CreatedAt.tsx';
 import { useMemo } from 'react';
 import { DateFilter } from '@/components/CustomFilter/Date.tsx';
 import { BooleanFilter } from '@/components/CustomFilter/Boolean.tsx';
+import { buildSubtitle } from '@/utils/buildSubtitle.ts';
 
 export function Home() {
 	const { response, loading } = useManifestContext();
@@ -32,13 +33,43 @@ export function Home() {
 		return { from: from || null, to: to || null }
 	}, [state.created_at])
 
-	const subtitle = "List of manifests in the system";
+	const baseSubtitle = "List of manifests in the system";
+	const subtitle = useMemo(() => {
+		const createdAtIds = [createdAt.from, createdAt.to].filter(Boolean).join(",") || undefined;
+		const createdAtMap = createdAtIds
+			? Object.fromEntries([
+				...(createdAt.from ? [[createdAt.from, createdAt.from]] : []),
+				...(createdAt.to ? [[createdAt.to, createdAt.to]] : []),
+			]) as Record<string, string>
+			: undefined;
+
+		return buildSubtitle(baseSubtitle, [
+			{
+				label: "Groupage",
+				ids: state.groupage === null ? undefined : String(state.groupage),
+				map: {
+					true: "Yes",
+					false: "No",
+				},
+			},
+			{
+				label: "Date",
+				ids: state.date || undefined,
+				map: state.date ? { [state.date]: state.date } : undefined,
+			},
+			{
+				label: "Created",
+				ids: createdAtIds,
+				map: createdAtMap,
+			},
+		]);
+	}, [createdAt.from, createdAt.to, state.date, state.groupage]);
 
 	return (
 		<HomePage<Manifest, typeof routes>
 			info={{
 				title: "Manifests",
-				description: "List of manifests in the system",
+				description: subtitle,
 			}}
 			subtitle={subtitle}
 			table={table}

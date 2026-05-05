@@ -21,7 +21,7 @@ export function cleanEmptyParams<T extends Record<string, unknown>>(
 
 	if (Number(search.page) === defaultPage) delete newSearch.page;
 	if (Number(search.size) === defaultSize) delete newSearch.size;
-	if (newSearch.sort === ",asc") delete newSearch.sort;
+	if (newSearch.sort === ",desc") delete newSearch.sort;
 
 	return newSearch;
 }

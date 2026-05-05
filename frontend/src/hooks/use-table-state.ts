@@ -2,7 +2,6 @@ import type { AnyRoute } from "@tanstack/react-router";
 import { type BooleanOrNull, useFilters } from "@/hooks/use-filters.ts";
 import { useMemo } from "react";
 import type { SortDirection } from "@tanstack/react-table";
-import dayjs from 'dayjs';
 
 export const DEFAULT_PAGE = 1
 export const DEFAULT_SIZE = 10;
@@ -31,8 +30,14 @@ export function useTableState<T extends AnyRoute>(route: T) {
 			q: (filters?.q as string) || "",
 			created_at: (filters?.created_at as string) || "",
 
-			date: (filters?.date as string) || dayjs().format("YYYY-MM-DD"),
+			date: (filters?.date as string) || null,
 			groupage,
+
+			manifest_id: filters?.manifest_id as string[] || [],
+			shipper_id: filters?.shipper_id as string[] || [],
+			consignee_id: filters?.consignee_id as string[] || [],
+			delivery_status: filters?.delivery_status as string[] || [],
+			messaging_status: filters?.messaging_status as string[] || [],
 		}
 	}, [filters])
 
