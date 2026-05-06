@@ -5,7 +5,7 @@ CREATE TYPE message_status AS ENUM ('pending', 'sent', 'failed');
 
 CREATE TABLE IF NOT EXISTS manifests (
 	id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-	name VARCHAR(10) NOT NULL,
+	name VARCHAR(10) NOT NULL UNIQUE, -- Unique manifest name or number
 	groupage BOOLEAN NOT NULL DEFAULT TRUE,
 	remarks TEXT,
 	date DATE NOT NULL, -- Date of the manifest YYYY-MM-DD
