@@ -1,10 +1,9 @@
 import type { CustomContextProps, CustomContextType } from '@/shared/lib/context.ts';
 import type { Party } from '@/domains/party/model.ts';
 import { createContext, useContext, useMemo } from 'react';
-import { OPERATIONS } from '@/domains/party/operations.ts';
+import { OPERATIONS, returnParams } from '@/domains/party/operations.ts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { emptyPaginatedResponse } from '@/shared/lib/paginatedResponse.ts';
-import { returnParams } from '@/shared/lib/returnParams.ts';
 
 type PartyContextType = CustomContextType<Party>;
 

@@ -77,7 +77,7 @@ func (h *Handler) HandleGetPartyByID(w http.ResponseWriter, req *http.Request) {
 }
 
 func (h *Handler) HandleListParties(w http.ResponseWriter, req *http.Request) {
-	query := query_params.ReadQueryParams(req)
+	query := query_params.ReadQueryParams(req, "is_shipper", "is_consignee")
 
 	parties, count, err := h.Repo.ListParties(query)
 	if err != nil {
@@ -124,7 +124,7 @@ func (h *Handler) HandleExportParties(w http.ResponseWriter, req *http.Request) 
 		return
 	}
 
-	query := query_params.ReadQueryParams(req)
+	query := query_params.ReadQueryParams(req, "is_shipper", "is_consignee")
 
 	parties, err := h.loadPartiesForExport(body.IDs, query)
 	if err != nil {

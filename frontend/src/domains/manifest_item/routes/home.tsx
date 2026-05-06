@@ -120,13 +120,13 @@ export function Home() {
 				map: deliveryMap },
 			{
 				label: "Message",
-				ids: state.messaging_status || undefined,
+				ids: state.message_status || undefined,
 				map: messagingMap },
 			{
 				label: "Created",
 				ids: createdAtIds, map: createdAtMap },
 		]);
-	}, [from, to, manifests, parties, state.manifest_id, state.shipper_id, state.consignee_id, state.delivery_status, state.messaging_status]);
+	}, [from, to, manifests, parties, state.manifest_id, state.shipper_id, state.consignee_id, state.delivery_status, state.message_status]);
 
 	const selected = useMemo(() => {
 		return {
@@ -134,9 +134,9 @@ export function Home() {
 			shipper_id: state.shipper_id ? state.shipper_id.split(",").filter(Boolean) : [],
 			consignee_id: state.consignee_id ? state.consignee_id.split(",").filter(Boolean) : [],
 			delivery_status: state.delivery_status ? state.delivery_status.split(",").filter(Boolean) : [],
-			messaging_status: state.messaging_status ? state.messaging_status.split(",").filter(Boolean) : [],
+			message_status: state.message_status ? state.message_status.split(",").filter(Boolean) : [],
 		}
-	}, [state.manifest_id, state.shipper_id, state.consignee_id, state.delivery_status, state.messaging_status]);
+	}, [state.manifest_id, state.shipper_id, state.consignee_id, state.delivery_status, state.message_status]);
 
 	return (
 		<HomePage<ManifestItem, typeof routes>
@@ -155,7 +155,7 @@ export function Home() {
 					shipper_id: state.shipper_id,
 					consignee_id: state.consignee_id,
 					delivery_status: state.delivery_status,
-					messaging_status: state.messaging_status,
+					messaging_status: state.message_status,
 				},
 				children: (
 					<>
@@ -194,7 +194,7 @@ export function Home() {
 							loading={{ isLoading: false, message: "Loading message statuses..." }}
 							nothingFoundMessage={"No delivery statuses found"}
 							options={MESSAGING_STATUSES}
-							value={selected.messaging_status}
+							value={selected.message_status}
 							onChange={setMessagingStatus}
 						/>
 						<CreatedAtFilter from={from} to={to} setCreatedAt={setCreatedAt}/>

@@ -4,7 +4,7 @@ import type { PaginatedResponse } from '@/shared/lib/paginatedResponse.ts';
 import dayjs from 'dayjs';
 import { returnParams as rp } from '@/shared/lib/returnParams.ts';
 
-export async function returnParams(filters: Record<string, any> = {}) {
+export function returnParams(filters: Record<string, any> = {}) {
 	return {
 		...rp(filters),
 		...(filters.manifest_id ? { manifest_id: filters.manifest_id } : {}),
@@ -48,4 +48,3 @@ export const OPERATIONS = {
 		URL.revokeObjectURL(url);
 	},
 }
-

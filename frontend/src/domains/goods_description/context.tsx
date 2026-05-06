@@ -1,10 +1,9 @@
 import type { CustomContextProps, CustomContextType } from '@/shared/lib/context.ts';
 import type { GoodsDescription } from '@/domains/goods_description/model.ts';
 import { createContext, useContext, useMemo } from 'react';
-import { OPERATIONS } from '@/domains/goods_description/operations.ts';
+import { OPERATIONS, returnParams } from '@/domains/goods_description/operations.ts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { emptyPaginatedResponse } from '@/shared/lib/paginatedResponse.ts';
-import { returnParams } from '@/shared/lib/returnParams.ts';
 
 type GoodsDescriptionContextType = CustomContextType<GoodsDescription>;
 

@@ -76,7 +76,7 @@ func buildHeaderTopRow(cfg ReportConfig) core.Row {
 	if cfg.LogoPath != "" {
 		logoPart.Add(image.NewFromFile(cfg.LogoPath, props.Rect{
 			Center:  true,
-			Percent: 100,
+			Percent: 75,
 		}))
 	}
 

@@ -2,7 +2,14 @@ import type { GoodsDescription } from '@/domains/goods_description/model.ts';
 import { api } from '@/shared/lib/api.ts';
 import type { PaginatedResponse } from '@/shared/lib/paginatedResponse.ts';
 import dayjs from 'dayjs';
-import { returnParams } from '@/shared/lib/returnParams.ts';
+import { returnParams as rp } from '@/shared/lib/returnParams.ts';
+
+export function returnParams(filters: Record<string, any> = {}) {
+	return {
+		...rp(filters),
+		...(filters.manifest_item_id ? { manifest_item_id: filters.manifest_item_id } : {}),
+	}
+}
 
 export const OPERATIONS = {
 	getByID: async function (id: string): Promise<GoodsDescription> {
@@ -37,4 +44,3 @@ export const OPERATIONS = {
 		URL.revokeObjectURL(url);
 	},
 }
-

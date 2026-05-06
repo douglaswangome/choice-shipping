@@ -10,24 +10,24 @@ import (
 
 type ManifestItem struct {
 	ID             uuid.UUID `json:"id"`
-	ManifestID     uuid.UUID `json:"manifestId"`
+	ManifestID     uuid.UUID `json:"manifest_id"`
 	HBL            string    `json:"hbl"`
 	Marks          string    `json:"marks"`
-	ShippingOrders []string  `json:"shippingOrders"`
-	ForceShipper   bool      `json:"forceShipper"`
-	ShipperID      uuid.UUID `json:"shipperId"`
+	ShippingOrders []string  `json:"shipping_orders"`
+	ForceShipper   bool      `json:"force_shipper"`
+	ShipperID      uuid.UUID `json:"shipper_id"`
 	Quantity       float64   `json:"quantity"`
 	CBM            float64   `json:"cbm"`
 	Weight         float64   `json:"weight"`
-	ForceConsignee bool      `json:"forceConsignee"`
-	ConsigneeID    uuid.UUID `json:"consigneeId"`
-	DestPortID     uuid.UUID `json:"destPortId"`
+	ForceConsignee bool      `json:"force_consignee"`
+	ConsigneeID    uuid.UUID `json:"consignee_id"`
+	DestPortID     uuid.UUID `json:"dest_port_id"`
 	Amount         float64   `json:"amount"`
 	Deposit        float64   `json:"deposit"`
-	NeedDelivery   bool      `json:"needDelivery"`
+	NeedDelivery   bool      `json:"need_delivery"`
 	Remarks        *string   `json:"remarks"`
-	DeliveryStatus string    `json:"deliveryStatus"`
-	MessageStatus  string    `json:"messageStatus"`
+	DeliveryStatus string    `json:"delivery_status"`
+	MessageStatus  string    `json:"message_status"`
 }
 
 func (m *ManifestItem) ValidateManifestItem() error {
@@ -69,42 +69,42 @@ func (m *ManifestItem) ValidateManifestItem() error {
 }
 
 type CreateManifestItemRequest struct {
-	ManifestID     uuid.UUID `json:"manifestId"`
+	ManifestID     uuid.UUID `json:"manifest_id"`
 	HBL            string    `json:"hbl"`
 	Marks          string    `json:"marks"`
-	ShippingOrders []string  `json:"shippingOrders"`
-	ShipperID      uuid.UUID `json:"shipperId"`
+	ShippingOrders []string  `json:"shipping_orders"`
+	ShipperID      uuid.UUID `json:"shipper_id"`
 	Quantity       float64   `json:"quantity"`
 	CBM            float64   `json:"cbm"`
 	Weight         float64   `json:"weight"`
-	ConsigneeID    uuid.UUID `json:"consigneeId"`
-	DestPortID     uuid.UUID `json:"destPortId"`
+	ConsigneeID    uuid.UUID `json:"consignee_id"`
+	DestPortID     uuid.UUID `json:"dest_port_id"`
 	Amount         float64   `json:"amount"`
 	Deposit        float64   `json:"deposit"`
-	NeedDelivery   bool      `json:"needDelivery"`
+	NeedDelivery   bool      `json:"need_delivery"`
 	Remarks        *string   `json:"remarks"`
 }
 
 type Response struct {
 	ID             uuid.UUID `json:"id"`
-	ManifestID     uuid.UUID `json:"manifestId"`
+	ManifestID     uuid.UUID `json:"manifest_id"`
 	HBL            string    `json:"hbl"`
 	Marks          string    `json:"marks"`
-	ShippingOrders []string  `json:"shippingOrders"`
-	ForceShipper   bool      `json:"forceShipper"`
-	ShipperID      uuid.UUID `json:"shipperId"`
+	ShippingOrders []string  `json:"shipping_orders"`
+	ForceShipper   bool      `json:"force_shipper"`
+	ShipperID      uuid.UUID `json:"shipper_id"`
 	Quantity       float64   `json:"quantity"`
 	CBM            float64   `json:"cbm"`
 	Weight         float64   `json:"weight"`
-	ForceConsignee bool      `json:"forceConsignee"`
-	ConsigneeID    uuid.UUID `json:"consigneeId"`
-	DestPortID     uuid.UUID `json:"destPortId"`
+	ForceConsignee bool      `json:"force_consignee"`
+	ConsigneeID    uuid.UUID `json:"consignee_id"`
+	DestPortID     uuid.UUID `json:"dest_port_id"`
 	Amount         float64   `json:"amount"`
 	Deposit        float64   `json:"deposit"`
-	NeedDelivery   bool      `json:"needDelivery"`
+	NeedDelivery   bool      `json:"need_delivery"`
 	Remarks        *string   `json:"remarks"`
-	DeliveryStatus string    `json:"deliveryStatus"`
-	MessageStatus  string    `json:"messageStatus"`
+	DeliveryStatus string    `json:"delivery_status"`
+	MessageStatus  string    `json:"message_status"`
 }
 
 type ReportRow struct {

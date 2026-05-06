@@ -83,7 +83,7 @@ func (h *Handler) HandleGetGoodsDescriptionByID(w http.ResponseWriter, req *http
 }
 
 func (h *Handler) HandleListGoodsDescriptions(w http.ResponseWriter, req *http.Request) {
-	query := query_params.ReadQueryParams(req)
+	query := query_params.ReadQueryParams(req, "manifest_item_id")
 
 	goodsDescriptions, count, err := h.Repo.ListGoodsDescriptions(query)
 	if err != nil {
@@ -130,7 +130,7 @@ func (h *Handler) HandleExportGoodsDescriptions(w http.ResponseWriter, req *http
 		return
 	}
 
-	query := query_params.ReadQueryParams(req)
+	query := query_params.ReadQueryParams(req, "manifest_item_id")
 
 	goodsDescriptions, err := h.loadGoodsDescriptionsForExport(body.IDs, query)
 	if err != nil {

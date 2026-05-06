@@ -10,11 +10,11 @@ import (
 
 type GoodsDescription struct {
 	ID                uuid.UUID `json:"id"`
-	ManifestItemID    uuid.UUID `json:"manifestItemId"`
+	ManifestItemID    uuid.UUID `json:"manifest_item_id"`
 	Name              string    `json:"name"`
 	Quantity          int       `json:"quantity"`
-	UnitOfMeasureCode string    `json:"unitOfMeasureCode"`
-	DeliveredQuantity int       `json:"deliveredQuantity"`
+	UnitOfMeasureCode string    `json:"unit_of_measure_code"`
+	DeliveredQuantity int       `json:"delivered_quantity"`
 }
 
 func (g *GoodsDescription) ValidateGoodsDescription() error {
@@ -38,27 +38,27 @@ func (g *GoodsDescription) ValidateGoodsDescription() error {
 }
 
 type CreateGoodsDescriptionRequest struct {
-	ManifestItemID    uuid.UUID `json:"manifestItemId"`
+	ManifestItemID    uuid.UUID `json:"manifest_item_id"`
 	Name              string    `json:"name"`
 	Quantity          int       `json:"quantity"`
-	UnitOfMeasureCode string    `json:"unitOfMeasureCode"`
-	DeliveredQuantity int       `json:"deliveredQuantity"`
+	UnitOfMeasureCode string    `json:"unit_of_measure_code"`
+	DeliveredQuantity int       `json:"delivered_quantity"`
 }
 
 type Response struct {
 	ID                uuid.UUID `json:"id"`
-	ManifestItemID    uuid.UUID `json:"manifestItemId"`
+	ManifestItemID    uuid.UUID `json:"manifest_item_id"`
 	Name              string    `json:"name"`
 	Quantity          int       `json:"quantity"`
-	UnitOfMeasureCode string    `json:"unitOfMeasureCode"`
-	DeliveredQuantity int       `json:"deliveredQuantity"`
+	UnitOfMeasureCode string    `json:"unit_of_measure_code"`
+	DeliveredQuantity int       `json:"delivered_quantity"`
 }
 
 type ReportRow struct {
 	Name              string `json:"name"`
 	Quantity          int    `json:"quantity"`
-	UnitOfMeasureCode string `json:"unitOfMeasureCode"`
-	DeliveredQuantity int    `json:"deliveredQuantity"`
+	UnitOfMeasureCode string `json:"unit_of_measure_code"`
+	DeliveredQuantity int    `json:"delivered_quantity"`
 }
 
 type Repository interface {

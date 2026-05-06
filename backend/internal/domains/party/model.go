@@ -12,8 +12,8 @@ type Party struct {
 	ID          uuid.UUID `json:"id"`
 	Name        string    `json:"name"`
 	Phone       string    `json:"phone"`
-	IsShipper   bool      `json:"isShipper"`
-	IsConsignee bool      `json:"isConsignee"`
+	IsShipper   bool      `json:"is_shipper"`
+	IsConsignee bool      `json:"is_consignee"`
 }
 
 func (p *Party) ValidateParty() error {
@@ -30,16 +30,16 @@ func (p *Party) ValidateParty() error {
 type CreatePartyRequest struct {
 	Name        string `json:"name"`
 	Phone       string `json:"phone"`
-	IsShipper   bool   `json:"isShipper"`
-	IsConsignee bool   `json:"isConsignee"`
+	IsShipper   bool   `json:"is_shipper"`
+	IsConsignee bool   `json:"is_consignee"`
 }
 
 type Response struct {
 	ID          uuid.UUID `json:"id"`
 	Name        string    `json:"name"`
 	Phone       string    `json:"phone"`
-	IsShipper   bool      `json:"isShipper"`
-	IsConsignee bool      `json:"isConsignee"`
+	IsShipper   bool      `json:"is_shipper"`
+	IsConsignee bool      `json:"is_consignee"`
 }
 
 type ReportRow struct {

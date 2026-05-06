@@ -106,7 +106,7 @@ func (h *Handler) HandleGetManifestItemByID(w http.ResponseWriter, req *http.Req
 }
 
 func (h *Handler) HandleListManifestItems(w http.ResponseWriter, req *http.Request) {
-	query := query_params.ReadQueryParams(req)
+	query := query_params.ReadQueryParams(req, "manifest_id", "shipper_id", "consignee_id", "delivery_status", "message_status", "created_at")
 
 	manifestItems, count, err := h.Repo.ListManifestItems(query)
 	if err != nil {
@@ -153,7 +153,7 @@ func (h *Handler) HandleExportManifestItems(w http.ResponseWriter, req *http.Req
 		return
 	}
 
-	query := query_params.ReadQueryParams(req)
+	query := query_params.ReadQueryParams(req, "manifest_id", "shipper_id", "consignee_id", "delivery_status", "message_status", "created_at")
 
 	manifestItems, err := h.loadManifestItemsForExport(body.IDs, query)
 	if err != nil {

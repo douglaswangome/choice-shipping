@@ -60,7 +60,7 @@ export function useTableState<T extends AnyRoute>(route: T) {
 			shipper_id: (filters?.shipper_id as string) || "",
 			consignee_id: (filters?.consignee_id as string) || "",
 			delivery_status: (filters?.delivery_status as string) || "",
-			messaging_status: (filters?.messaging_status as string) || "",
+			message_status: (filters?.message_status as string) || "",
 
 			manifest_item_id: (filters?.manifest_item_id as string) || "",
 
@@ -147,12 +147,12 @@ export function useTableState<T extends AnyRoute>(route: T) {
 		await setFilters({ delivery_status: value, page: 1 } as any);
 	}
 
-	async function setMessagingStatus(messaging_status: string[]) {
-		const value = Array.isArray(messaging_status)
-			? (messaging_status.length > 0 ? messaging_status.join(",") : undefined)
-			: (messaging_status || undefined);
+	async function setMessageStatus(message_status: string[]) {
+		const value = Array.isArray(message_status)
+			? (message_status.length > 0 ? message_status.join(",") : undefined)
+			: (message_status || undefined);
 
-		await setFilters({ messaging_status: value, page: 1 } as any);
+		await setFilters({ message_status: value, page: 1 } as any);
 	}
 
 	async function setManifestItemID(manifest_item_id: string[]) {
@@ -192,7 +192,7 @@ export function useTableState<T extends AnyRoute>(route: T) {
 		setShipperID,
 		setConsigneeID,
 		setDeliveryStatus,
-		setMessagingStatus,
+		setMessageStatus,
 		setManifestItemID,
 		setIsShipper,
 		setIsConsignee,
