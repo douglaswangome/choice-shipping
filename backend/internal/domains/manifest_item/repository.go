@@ -1,6 +1,7 @@
 package manifest_item
 
 import (
+	"context"
 	"database/sql"
 
 	"github.com/douglaswangome/choice_shipping/backend/internal/database"
@@ -75,6 +76,34 @@ func (repo *PostgresManifestItemRepository) GetManifestItemByID(id uuid.UUID) (*
 	}
 
 	return manifestItem, nil
+}
+
+func (repo *PostgresManifestItemRepository) UpdateMessageStatus(ctx context.Context, id uuid.UUID, status string) error {
+	query := `
+		UPDATE manifest_items
+		SET message_status = $1
+		WHERE id = $2
+	`
+	return database.ExecWithRowsAffected(
+		repo.Database,
+		query,
+		status,
+		id,
+	)
+}
+
+func (repo *PostgresManifestItemRepository) UpdateDeliveryStatus(ctx context.Context, id uuid.UUID, status string) error {
+	query := `
+		UPDATE manifest_items
+		SET delivery_status = $1
+		WHERE id = $2
+	`
+	return database.ExecWithRowsAffected(
+		repo.Database,
+		query,
+		status,
+		id,
+	)
 }
 
 func (repo *PostgresManifestItemRepository) ListManifestItems(query query_params.QueryParams) ([]*ManifestItem, int, error) {

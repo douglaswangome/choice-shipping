@@ -37,6 +37,7 @@ export function Layout() {
 					align="center"
 					justify="flex-end"
 					h="100%"
+					mr={"sm"}
 				>
 					<Switch
 						size="md"

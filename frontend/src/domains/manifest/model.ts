@@ -73,3 +73,14 @@ export interface SSEDoneEvent {
 }
 
 export type SSEEvent = SSEPageEvent | SSEErrorEvent | SSEDoneEvent;
+
+export type SendSMSRequest = {
+	manifest_item_id: string;
+	phone: string;
+	message: string;
+}
+
+export type CreateManifestRequest = {
+	header: ManifestHeader;
+	items: ExtractedManifestItem[];
+}

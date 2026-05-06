@@ -2,7 +2,7 @@ import { createRoute } from '@tanstack/react-router';
 import { routes } from '@/domains/manifest/routes/index.tsx';
 import { useGetManifestByID } from '@/domains/manifest/mutations.ts';
 import { DomainView } from '@/components/DomainView.tsx';
-import { ROTable } from '@/domains/manifest/components/ROTable.tsx';
+import { ROCard } from '../components/ROCard.tsx';
 import { OPERATIONS } from '@/domains/manifest/operations.ts';
 import { ItemsWithGoods } from '@/domains/manifest/components/ItemsWithGoods.tsx';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
@@ -63,8 +63,9 @@ export function View() {
 			isError={getManifestByID.isError}
 			renderTable={(manifest) => (
 				<Stack>
-					<ROTable manifest={manifest} />
+					<ROCard manifest={manifest} />
 					<ItemsWithGoods
+						manifest_id={id}
 						items={manifestItems}
 						goods={goodsDescriptionsQuery.data?.content ?? []}
 						parties={partiesMap}

@@ -1,4 +1,4 @@
-import type { Manifest } from '@/domains/manifest/model.ts';
+import type { ExtractedManifestItem, Manifest, ManifestHeader, SendSMSRequest } from '@/domains/manifest/model.ts';
 import { api } from '@/shared/lib/api.ts';
 import type { PaginatedResponse } from '@/shared/lib/paginatedResponse.ts';
 import dayjs from 'dayjs';
@@ -13,6 +13,10 @@ export async function returnParams(filters: Record<string, any> = {}) {
 }
 
 export const OPERATIONS = {
+	create: async function (header: ManifestHeader, items: ExtractedManifestItem[]): Promise<ManifestHeader> {
+		const response = await api.post<{ manifest: ManifestHeader }>("/manifests", { header, items })
+		return response.data.manifest;
+	},
 	getByID: async function (id: string): Promise<Manifest> {
 		const response = await api.get<{ manifest: Manifest }>(`/manifests/${id}`);
 		return response.data.manifest;
@@ -44,4 +48,11 @@ export const OPERATIONS = {
 		a.click();
 		URL.revokeObjectURL(url);
 	},
+	sendSMS: async function (manifest_id: string, payload: SendSMSRequest[]): Promise<{
+		manifest_id: string,
+		message: string
+	}> {
+		const response = await api.post<{ message: string }>("/sms/send", payload);
+		return { message: response.data.message, manifest_id };
+	}
 }

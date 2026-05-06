@@ -15,6 +15,7 @@ import (
 	"github.com/douglaswangome/choice_shipping/backend/internal/domains/manifest"
 	"github.com/douglaswangome/choice_shipping/backend/internal/domains/manifest_item"
 	"github.com/douglaswangome/choice_shipping/backend/internal/domains/party"
+	"github.com/douglaswangome/choice_shipping/backend/internal/domains/sms"
 	"github.com/douglaswangome/choice_shipping/backend/internal/utils"
 	"github.com/douglaswangome/choice_shipping/backend/migrations"
 	"github.com/joho/godotenv"
@@ -31,6 +32,7 @@ type Application struct {
 	PartyHandler            *party.Handler
 	DestPortHandler         *dest_port.Handler
 	GoodsDescriptionHandler *goods_description.Handler
+	SmsHandler              *sms.Handler
 }
 
 func NewApplication() (*Application, error) {
@@ -84,6 +86,9 @@ func NewApplication() (*Application, error) {
 		destPortRepository,
 	)
 
+	messagingService := sms.NewMessagingService(manifestItemRepository)
+	smsHandler := sms.NewSmsHandler(logger, messagingService)
+
 	app := &Application{
 		Logger:                  logger,
 		Environment:             env,
@@ -95,6 +100,7 @@ func NewApplication() (*Application, error) {
 		PartyHandler:            partyHandler,
 		DestPortHandler:         destPortHandler,
 		GoodsDescriptionHandler: goodsDescriptionHandler,
+		SmsHandler:              smsHandler,
 	}
 
 	return app, nil

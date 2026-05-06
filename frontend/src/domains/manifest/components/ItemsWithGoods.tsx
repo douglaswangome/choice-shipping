@@ -1,7 +1,21 @@
 import type { ManifestItem } from '@/domains/manifest_item/model.ts';
 import type { GoodsDescription } from '@/domains/goods_description/model.ts';
 import type { Party } from '@/domains/party/model.ts';
-import { Accordion, Badge, Card, Divider, Group, Stack, Table, Text, Menu, ActionIcon, Button, Checkbox } from '@mantine/core';
+import {
+	Accordion,
+	Badge,
+	Card,
+	Divider,
+	Group,
+	Stack,
+	Table,
+	Text,
+	Menu,
+	ActionIcon,
+	Button,
+	Checkbox,
+	Paper
+} from '@mantine/core';
 import { useMemo, useState } from 'react';
 import {
 	PaperPlaneTiltIcon,
@@ -11,15 +25,19 @@ import {
 	DotsSixVerticalIcon
 } from '@phosphor-icons/react';
 import { DELIVERY_STATUSES, MESSAGING_STATUSES } from '@/domains/manifest_item/constants.ts';
+import { useSendSMS } from '@/domains/manifest/mutations.ts';
 
 type Props = {
+	manifest_id: string;
 	items: ManifestItem[];
 	goods: GoodsDescription[];
 	parties: Record<string, Party>;
 	isLoading: boolean;
 }
 
-export function ItemsWithGoods({ items, goods, parties, isLoading }: Props) {
+export function ItemsWithGoods({ manifest_id, items, goods, parties, isLoading }: Props) {
+	const sendSMS = useSendSMS(manifest_id);
+
 	const goodsByItem = useMemo(() => {
 		return goods.reduce((acc, gd) => {
 			const key = gd.manifest_item_id;
@@ -39,11 +57,11 @@ export function ItemsWithGoods({ items, goods, parties, isLoading }: Props) {
 	}
 
 	function partyName(id: string) {
-		return parties[id]?.name ?? id;
+		return parties[id].name || id;
 	}
 
 	function consigneePhone(id: string) {
-		return parties[id]?.phone ?? "";
+		return parties[id].phone || "";
 	}
 
 	const [selectedIDs, setSelectedIDs] = useState<Set<string>>(new Set());
@@ -64,17 +82,33 @@ export function ItemsWithGoods({ items, goods, parties, isLoading }: Props) {
 		return selectedIDs.has(id);
 	}
 
-	function handleSendNotification(consigneeID: string) {
-		const phone = consigneePhone(consigneeID);
-		console.log("Send notification to consignee phone:", phone);
+	function buildSMS(item: ManifestItem): string {
+		return `${item.hbl} Arrived: ${item.quantity}pk/${item.cbm}CBM. Ksh ${item.amount} due. NO CASH. Paybill:329329/Acc:0102027539302. Collect in 3 days; or 100/CBM/day storage. Choice Shipping Kenya.`;
 	}
 
-	function handleBulkSend() {
-		const phones = items
-			.filter((item) => selectedIDs.has(item.id))
-			.map((item) => consigneePhone(item.consignee_id))
-			.filter((phone) => phone !== "");
-		console.log("Send notification to consignees:", phones);
+	function handleSendMessage(item: ManifestItem) {
+		const phone = consigneePhone(item.consignee_id);
+		const message = buildSMS(item);
+
+		sendSMS.mutate({
+			manifest_item_id: item.id,
+			phone,
+			message,
+		})
+	}
+
+	function handleBulkSendMessages() {
+		const selectedItems = items.filter((item) => selectedIDs.has(item.id));
+		selectedItems.forEach((item) => {
+			const phone = consigneePhone(item.consignee_id);
+			const message = buildSMS(item);
+
+			sendSMS.mutate({
+				manifest_item_id: item.id,
+				phone,
+				message,
+			})
+		});
 	}
 
 	function handleAddDeliveredQuantity(itemID: string) {
@@ -95,7 +129,7 @@ export function ItemsWithGoods({ items, goods, parties, isLoading }: Props) {
 				<Stack>
 					<Group justify={"space-between"}>
 						<Text fw={600}>Manifest Items</Text>
-						<Badge color={"gray"} variant={"light"}>Loading...</Badge>
+						<Badge color={"gray"}>Loading...</Badge>
 					</Group>
 					<Text c={"dimmed"} size={"sm"}>Fetching items and goods descriptions.</Text>
 				</Stack>
@@ -109,10 +143,10 @@ export function ItemsWithGoods({ items, goods, parties, isLoading }: Props) {
 				<Group justify={"space-between"}>
 					<Group gap={"sm"}>
 						<Text fw={600}>Manifest Items</Text>
-						<Badge variant={"light"}>{items.length} items</Badge>
+						<Badge>{items.length} items</Badge>
 					</Group>
 					<Group gap={"sm"}>
-						<Badge color={selectedCount > 0 ? "teal" : "gray"} variant={"light"}>
+						<Badge color={selectedCount > 0 ? "teal" : "gray"}>
 							{selectedCount} selected
 						</Badge>
 						<Checkbox
@@ -124,7 +158,6 @@ export function ItemsWithGoods({ items, goods, parties, isLoading }: Props) {
 						<Menu withinPortal position={"bottom-end"} shadow={"md"}>
 							<Menu.Target>
 								<Button
-									variant={"light"}
 									leftSection={<DotsSixVerticalIcon size={16} />}
 									disabled={selectedCount === 0}
 								>
@@ -134,9 +167,9 @@ export function ItemsWithGoods({ items, goods, parties, isLoading }: Props) {
 							<Menu.Dropdown>
 								<Menu.Item
 									leftSection={<PaperPlaneTiltIcon size={16} />}
-									onClick={handleBulkSend}
+									onClick={handleBulkSendMessages}
 								>
-									Send Notification
+									Send Delivery Messages
 								</Menu.Item>
 							</Menu.Dropdown>
 						</Menu>
@@ -159,21 +192,21 @@ export function ItemsWithGoods({ items, goods, parties, isLoading }: Props) {
 							return (
 								<Accordion.Item key={item.id} value={item.id}>
 									<Accordion.Control>
-										<Group justify={"space-between"} w={"100%"}>
+										<Group justify="space-between" w="100%">
 											<Stack gap={2}>
 												<Text fw={600}>{item.hbl}</Text>
-												<Text size={"xs"} c={"dimmed"}>
+												<Text size="xs" c="dimmed">
 													Shipper: {partyName(item.shipper_id)} • Consignee: {partyName(item.consignee_id)}
 												</Text>
 											</Stack>
 											<Group gap={6}>
-												<Badge variant={"light"} color={item.need_delivery ? "orange" : "gray"}>
+												<Badge color={item.need_delivery ? "orange" : "gray"}>
 													{item.need_delivery ? "Needs Delivery" : "No Delivery"}
 												</Badge>
 												{(() => {
 													const deliveryStatus = findStatus(DELIVERY_STATUSES, item.delivery_status);
 													return (
-														<Badge variant={"light"} color={deliveryStatus?.color || "gray"}>
+														<Badge color={deliveryStatus?.color || "gray"}>
 															Delivery: {deliveryStatus?.label || item.delivery_status}
 														</Badge>
 													);
@@ -181,69 +214,67 @@ export function ItemsWithGoods({ items, goods, parties, isLoading }: Props) {
 												{(() => {
 													const messagingStatus = findStatus(MESSAGING_STATUSES, item.message_status);
 													return (
-														<Badge variant={"light"} color={messagingStatus?.color || "gray"}>
+														<Badge color={messagingStatus?.color || "gray"}>
 															Message: {messagingStatus?.label || item.message_status}
 														</Badge>
 													);
 												})()}
 												<ActionIcon
-													c={"default"}
-													component={"span"}
-													role={"button"}
+													c="default"
+													component="span"
+													role="button"
 													tabIndex={0}
-													variant={"transparent"}
+													variant="transparent"
 													aria-label={isSelected(item.id) ? "Deselect item" : "Select item"}
-													onMouseDown={(event) => {
-														event.stopPropagation();
-													}}
-													onClick={(event) => {
-														event.preventDefault();
-														event.stopPropagation();
+													onMouseDown={(e) => e.stopPropagation()}
+													onClick={(e) => {
+														e.preventDefault();
+														e.stopPropagation();
 														toggleSelected(item.id);
 													}}
-													onKeyDown={(event) => {
-														event.stopPropagation();
-														if (event.key === "Enter" || event.key === " ") {
-															event.preventDefault();
+													onKeyDown={(e) => {
+														e.stopPropagation();
+														if (e.key === "Enter" || e.key === " ") {
+															e.preventDefault();
 															toggleSelected(item.id);
 														}
 													}}
 												>
 													{isSelected(item.id) ? <CheckSquareIcon size={16} /> : <SquareIcon size={16} />}
 												</ActionIcon>
-												<Menu withinPortal position={"bottom-end"} shadow={"md"}>
-													<Menu.Target>
-														<ActionIcon
-															component={"span"}
-															role={"button"}
-															tabIndex={0}
-															variant={"light"}
-															aria-label={"Item actions"}
-															onMouseDown={(event) => {
-																event.stopPropagation();
-															}}
-															onClick={(event) => {
-																event.stopPropagation();
-															}}
-														>
-															<DotsSixVerticalIcon size={16} />
-														</ActionIcon>
-													</Menu.Target>
-													<Menu.Dropdown>
-														<Menu.Item
-															leftSection={<PaperPlaneTiltIcon size={16} />}
-															onClick={() => handleSendNotification(item.consignee_id)}
-														>
-															Send Notification
-														</Menu.Item>
-														<Menu.Item
-															leftSection={<PlusCircleIcon size={16} />}
-															onClick={() => handleAddDeliveredQuantity(item.id)}
-														>
-															Add Delivered Quantity
-														</Menu.Item>
-													</Menu.Dropdown>
-												</Menu>
+
+												<Paper
+													onClick={(e) => e.stopPropagation()}
+													onMouseDown={(e) => e.stopPropagation()}
+													onKeyDown={(e) => e.stopPropagation()}
+												>
+													<Menu withinPortal position="bottom-end" shadow="md">
+														<Menu.Target>
+															<ActionIcon
+																component="span"
+																role="button"
+																tabIndex={0}
+																aria-label="Item actions"
+															>
+																<DotsSixVerticalIcon size={16} />
+															</ActionIcon>
+														</Menu.Target>
+														<Menu.Dropdown>
+															<Menu.Item
+																leftSection={<PaperPlaneTiltIcon size={16} />}
+																onClick={() => handleSendMessage(item)}
+															>
+																Send Delivery Message
+															</Menu.Item>
+															<Menu.Item
+																leftSection={<PlusCircleIcon size={16} />}
+																onClick={() => handleAddDeliveredQuantity(item.id)}
+															>
+																Add Delivered Quantity
+															</Menu.Item>
+														</Menu.Dropdown>
+													</Menu>
+												</Paper>
 											</Group>
 										</Group>
 									</Accordion.Control>

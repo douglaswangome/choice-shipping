@@ -243,7 +243,6 @@ export function DataTable<T, U extends AnyRoute>({
 						</Menu.Dropdown>
 					</Menu>
 					<Button
-						variant={"light"}
 						leftSection={<FileArrowDownIcon size={16}/>}
 						onClick={() => {
 							const selectedIDs = table.getSelectedRowModel().rows.map(row => String(row.id));

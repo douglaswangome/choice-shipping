@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import axios from 'axios';
 import {
 	Accordion,
 	Alert,
@@ -20,13 +19,12 @@ import {
 	PackageIcon,
 	WarningCircleIcon,
 } from '@phosphor-icons/react';
-import { toast } from 'sonner';
-import { api } from '@/shared/lib/api.ts';
 import type {
-	ExtractedManifestItem,
+	ExtractedManifestItem, ManifestHeader,
 	ManifestPageData,
 	SSEDoneEvent,
 } from '@/domains/manifest/model.ts';
+import { useCreateManifest } from '@/domains/manifest/mutations.ts';
 
 type ManifestReviewProps = {
 	pages: ManifestPageData[];
@@ -35,31 +33,21 @@ type ManifestReviewProps = {
 }
 
 export function ManifestReview({ pages, doneEvent, onReset }: ManifestReviewProps) {
+	const createManifest = useCreateManifest();
 	const [submitting, setSubmitting] = useState(false);
 	const [submitted, setSubmitted] = useState(false);
 
-	const header = pages.find((p) => p.header !== null)?.header ?? null;
+	const header = pages.find((p) => p.header !== null)?.header ?? {} as ManifestHeader;
 
 	const allItems: ExtractedManifestItem[] = pages.flatMap((p) => p.items);
 
 	async function handleSubmit() {
 		setSubmitting(true);
-		try {
-			await api.post('/manifests', { header, items: allItems });
-			setSubmitted(true);
-			toast.success('Manifest submitted successfully');
-		} catch (e) {
-			let description = 'An unknown error occurred while submitting the manifest';
-			if (axios.isAxiosError(e)) {
-				description =
-					typeof e.response?.data === 'string'
-						? e.response.data
-						: (e.response?.data?.message ?? description);
-			}
-			toast.error('Failed to submit manifest', { description });
-		} finally {
-			setSubmitting(false);
-		}
+
+		createManifest.mutate(
+			{ header , items: allItems },
+			{ onSuccess: () => setSubmitted(true), onSettled: () => setSubmitting(false) }
+		)
 	}
 
 	if (submitted) {

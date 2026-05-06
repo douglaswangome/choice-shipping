@@ -48,5 +48,7 @@ func SetupRoutes(application *app.Application) *chi.Mux {
 	router.Get("/manifest_items/all", application.ManifestItemHandler.HandleListAllManifestItems)
 	router.Post("/manifest_items/export", application.ManifestItemHandler.HandleExportManifestItems)
 
+	router.Post("/sms/send", application.SmsHandler.HandleSendSMS)
+
 	return router
 }
