@@ -1,22 +1,22 @@
 export type ManifestItem = {
 	id: string;
-	manifestId: string;
+	manifest_id: string;
 	hbl: string;
 	marks: string;
-	shippingOrders: string[];
-	forceShipper: boolean;
-	shipperId: string;
+	shipping_orders: string[];
+	force_shipper: boolean;
+	shipper_id: string;
 	quantity: number;
 	cbm: number;
 	weight: number;
-	forceConsignee: boolean;
-	consigneeId: string;
-	destPortId: string;
+	force_consignee: boolean;
+	consignee_id: string;
+	dest_port_id: string;
 	amount: number;
 	deposit: number;
-	needDelivery: boolean;
+	need_delivery: boolean;
 	remarks: string | null;
-	deliveryStatus: string;
-	messageStatus: string;
+	delivery_status: string;
+	message_status: string;
 }
 

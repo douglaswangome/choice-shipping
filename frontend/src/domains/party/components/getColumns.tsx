@@ -1,8 +1,12 @@
 import type { Party } from '@/domains/party/model.ts';
 import type { ColumnDef } from '@tanstack/react-table';
 import { Checkbox, Text } from '@mantine/core';
+import type { ColumnParams } from '@/shared/lib/columnParams.ts';
+import { RowActions } from '@/components/CustomTable/RowActions.tsx';
 
-export function getColumns(): ColumnDef<Party>[] {
+type Props = ColumnParams<Party>
+
+export function getColumns({ onView, menuActions }:Props): ColumnDef<Party>[] {
 	return [
 		{
 			accessorKey: "id",
@@ -27,13 +31,21 @@ export function getColumns(): ColumnDef<Party>[] {
 			accessorKey: "is_shipper",
 			header: "Shipper",
 			enableSorting: false,
-			cell: ({row}) => <Checkbox checked={row.original.is_shipper} disabled />
+			cell: ({row}) => <Checkbox checked={row.original.is_shipper} />
 		},
 		{
 			accessorKey: "is_consignee",
 			header: "Consignee",
 			enableSorting: false,
-			cell: ({row}) => <Checkbox checked={row.original.is_consignee} disabled />
+			cell: ({row}) => <Checkbox checked={row.original.is_consignee} />
+		},
+		{
+			id: "actions",
+			enableHiding: false,
+			enableColumnFilter: false,
+			enableSorting: false,
+			size: 36,
+			cell: ({row}) => <RowActions item={row.original} name={"Party"} columnParams={{onView, menuActions}}/>
 		}
 	]
 }

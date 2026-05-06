@@ -3,13 +3,19 @@ import { createRoute, Outlet } from '@tanstack/react-router';
 import { rootRoute } from '@/router.tsx';
 import { Home } from '@/domains/goods_description/routes/home.tsx';
 import { viewRoute } from '@/domains/goods_description/routes/view.tsx';
+import { ManifestItemProvider } from '@/domains/manifest_item/context.tsx';
+import { ManifestProvider } from '@/domains/manifest/context.tsx';
 
 function GoodsDescriptionLayout() {
 	const filters = routes.useSearch();
 
 	return (
 		<GoodsDescriptionProvider filters={filters}>
-			<Outlet />
+			<ManifestItemProvider filters={{}}>
+				<ManifestProvider filters={{}}>
+					<Outlet />
+				</ManifestProvider>
+			</ManifestItemProvider>
 		</GoodsDescriptionProvider>
 	)
 }

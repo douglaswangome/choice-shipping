@@ -13,33 +13,28 @@ import { useMemo } from 'react';
 import { DateFilter } from '@/components/CustomFilter/Date.tsx';
 import { BooleanFilter } from '@/components/CustomFilter/Boolean.tsx';
 import { buildSubtitle } from '@/utils/buildSubtitle.ts';
+import { useCreatedAt } from '@/hooks/use-created-at.ts';
 
 export function Home() {
 	const { response, loading } = useManifestContext();
 	const navigate = useNavigate();
 
-	async function onView(manifest: Manifest) {
-		await navigate({ to: "/manifests/view/$id", params: { id: manifest.id } })
-	}
-
 	const { table, state, setPage, setSize, setSearch, setCreatedAt, setDate, setGroupage } = useTable<typeof routes, Manifest>({
 		route: routes,
 		data: response,
-		columns: getColumns({onView}),
+		columns: getColumns({
+			onView: async(m) => await navigate({ to: "/manifests/view/$id", params: { id: m.id }})
+		}),
 	});
-
-	const createdAt = useMemo(() => {
-		const [from, to] = state.created_at.split(",", 2);
-		return { from: from || null, to: to || null }
-	}, [state.created_at])
+	const { from, to } = useCreatedAt(state.created_at);
 
 	const baseSubtitle = "List of manifests in the system";
 	const subtitle = useMemo(() => {
-		const createdAtIds = [createdAt.from, createdAt.to].filter(Boolean).join(",") || undefined;
+		const createdAtIds = [from, to].filter(Boolean).join(",") || undefined;
 		const createdAtMap = createdAtIds
 			? Object.fromEntries([
-				...(createdAt.from ? [[createdAt.from, createdAt.from]] : []),
-				...(createdAt.to ? [[createdAt.to, createdAt.to]] : []),
+				...(from ? [[from, from]] : []),
+				...(to ? [[to, to]] : []),
 			]) as Record<string, string>
 			: undefined;
 
@@ -63,7 +58,7 @@ export function Home() {
 				map: createdAtMap,
 			},
 		]);
-	}, [createdAt.from, createdAt.to, state.date, state.groupage]);
+	}, [from, to, state.date, state.groupage]);
 
 	return (
 		<HomePage<Manifest, typeof routes>
@@ -77,12 +72,12 @@ export function Home() {
 			loading={loading}
 			search={{ q: state.q, handleSearch: setSearch }}
 			filters={{
-				value: { created_at: state.created_at, date: state.date, groupage: state.groupage },
+				value: { date: state.date, groupage: state.groupage },
 				children: (
 					<>
 						<BooleanFilter label={"Groupage"} value={state.groupage} setValue={setGroupage}/>
-						<DateFilter date={state.date} setDate={setDate}/>
-						<CreatedAtFilter from={createdAt.from} to={createdAt.to} setCreatedAt={setCreatedAt}/>
+						<DateFilter label={"Date"} date={state.date} setDate={setDate}/>
+						<CreatedAtFilter from={from} to={to} setCreatedAt={setCreatedAt}/>
 					</>
 				),
 			}}

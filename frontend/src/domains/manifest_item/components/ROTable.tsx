@@ -1,11 +1,27 @@
 import type { ManifestItem } from '@/domains/manifest_item/model.ts';
-import { Checkbox, Table } from '@mantine/core';
+import { Badge, Checkbox, Table } from '@mantine/core';
+import { useManifestContext } from '@/domains/manifest/context.tsx';
+import { usePartyContext } from '@/domains/party/context.tsx';
+import { useDestPortContext } from '@/domains/dest_port/context.tsx';
+import { DELIVERY_STATUSES, MESSAGING_STATUSES } from '@/domains/manifest_item/constants.ts';
+import { LoadingContainer } from '@/components/LoadingContainer.tsx';
 
 type Props = {
 	manifestItem: ManifestItem;
 }
 
 export function ROTable({ manifestItem }: Props) {
+	const { map: manifests, loading: manifestsLoading } = useManifestContext();
+	const { map: parties, loading: partiesLoading } = usePartyContext();
+	const { map: dest_ports, loading: destPortsLoading } = useDestPortContext();
+
+	const deliveryStatusObj = DELIVERY_STATUSES.find(s => s.value === manifestItem.delivery_status);
+	const messagingStatusObj = MESSAGING_STATUSES.find(s => s.value === manifestItem.message_status);
+
+	if (manifestsLoading || partiesLoading || destPortsLoading) {
+		return <LoadingContainer />;
+	}
+
 	return (
 		<Table
 			variant={"vertical"}
@@ -14,8 +30,8 @@ export function ROTable({ manifestItem }: Props) {
 		>
 			<Table.Tbody>
 				<Table.Tr>
-					<Table.Th w={"20%"} style={{ whiteSpace: "nowrap" }}>Manifest ID</Table.Th>
-					<Table.Td>{manifestItem.manifestId}</Table.Td>
+					<Table.Th w={"20%"} style={{ whiteSpace: "nowrap" }}>Manifest</Table.Th>
+					<Table.Td>{manifests[manifestItem.manifest_id].name}</Table.Td>
 				</Table.Tr>
 				<Table.Tr>
 					<Table.Th>HBL</Table.Th>
@@ -27,11 +43,11 @@ export function ROTable({ manifestItem }: Props) {
 				</Table.Tr>
 				<Table.Tr>
 					<Table.Th>Shipping Orders</Table.Th>
-					<Table.Td>{(manifestItem.shippingOrders ?? []).join(", ")}</Table.Td>
+					<Table.Td>{(manifestItem.shipping_orders || []).join(", ")}</Table.Td>
 				</Table.Tr>
 				<Table.Tr>
-					<Table.Th>Shipper ID</Table.Th>
-					<Table.Td>{manifestItem.shipperId}</Table.Td>
+					<Table.Th>Shipper</Table.Th>
+					<Table.Td>{parties[manifestItem.shipper_id].name}({parties[manifestItem.shipper_id].phone})</Table.Td>
 				</Table.Tr>
 				<Table.Tr>
 					<Table.Th>Quantity</Table.Th>
@@ -46,12 +62,12 @@ export function ROTable({ manifestItem }: Props) {
 					<Table.Td>{manifestItem.weight}</Table.Td>
 				</Table.Tr>
 				<Table.Tr>
-					<Table.Th>Consignee ID</Table.Th>
-					<Table.Td>{manifestItem.consigneeId}</Table.Td>
+					<Table.Th>Consignee</Table.Th>
+					<Table.Td>{parties[manifestItem.consignee_id].name}({parties[manifestItem.consignee_id].phone})</Table.Td>
 				</Table.Tr>
 				<Table.Tr>
 					<Table.Th>Destination Port ID</Table.Th>
-					<Table.Td>{manifestItem.destPortId}</Table.Td>
+					<Table.Td>{dest_ports[manifestItem.dest_port_id]}</Table.Td>
 				</Table.Tr>
 				<Table.Tr>
 					<Table.Th>Amount</Table.Th>
@@ -64,7 +80,7 @@ export function ROTable({ manifestItem }: Props) {
 				<Table.Tr>
 					<Table.Th>Need Delivery</Table.Th>
 					<Table.Td>
-						<Checkbox checked={manifestItem.needDelivery} />
+						<Checkbox checked={manifestItem.need_delivery} />
 					</Table.Td>
 				</Table.Tr>
 				<Table.Tr>
@@ -73,11 +89,15 @@ export function ROTable({ manifestItem }: Props) {
 				</Table.Tr>
 				<Table.Tr>
 					<Table.Th>Delivery Status</Table.Th>
-					<Table.Td>{manifestItem.deliveryStatus}</Table.Td>
+					<Table.Td>
+						<Badge color={deliveryStatusObj?.color || "gray"}>{manifestItem.delivery_status}</Badge>
+					</Table.Td>
 				</Table.Tr>
 				<Table.Tr>
 					<Table.Th>Message Status</Table.Th>
-					<Table.Td>{manifestItem.messageStatus}</Table.Td>
+					<Table.Td>
+						<Badge color={messagingStatusObj?.color || "gray"}>{manifestItem.message_status}</Badge>
+					</Table.Td>
 				</Table.Tr>
 			</Table.Tbody>
 		</Table>

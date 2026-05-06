@@ -27,7 +27,7 @@ export function Filter({ label, placeholder, loading, nothingFoundMessage, optio
 			onChange={onChange}
 			nothingFoundMessage={loading.isLoading ? loading.message : nothingFoundMessage}
 			disabled={loading.isLoading}
-			w={300}
+			maw={300}
 		/>
 	)
 }

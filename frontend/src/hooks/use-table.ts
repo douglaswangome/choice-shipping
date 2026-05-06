@@ -34,6 +34,14 @@ export function useTable<T extends AnyRoute, TData extends WithID>({
 		setCreatedAt,
 		setDate,
 		setGroupage,
+		setManifestID,
+		setShipperID,
+		setConsigneeID,
+		setDeliveryStatus,
+		setMessagingStatus,
+		setManifestItemID,
+		setIsShipper,
+		setIsConsignee,
 	} = useTableState(route)
 
 	const table = useReactTable({
@@ -89,5 +97,13 @@ export function useTable<T extends AnyRoute, TData extends WithID>({
 		setCreatedAt,
 		setDate,
 		setGroupage,
+		setManifestID,
+		setShipperID,
+		setConsigneeID,
+		setDeliveryStatus,
+		setMessagingStatus,
+		setManifestItemID,
+		setIsShipper,
+		setIsConsignee,
 	};
 }

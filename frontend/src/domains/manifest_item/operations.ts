@@ -2,7 +2,18 @@ import type { ManifestItem } from '@/domains/manifest_item/model.ts';
 import { api } from '@/shared/lib/api.ts';
 import type { PaginatedResponse } from '@/shared/lib/paginatedResponse.ts';
 import dayjs from 'dayjs';
-import { returnParams } from '@/shared/lib/returnParams.ts';
+import { returnParams as rp } from '@/shared/lib/returnParams.ts';
+
+export async function returnParams(filters: Record<string, any> = {}) {
+	return {
+		...rp(filters),
+		...(filters.manifest_id ? { manifest_id: filters.manifest_id } : {}),
+		...(filters.shipper_id ? { shipper_id: filters.shipper_id } : {}),
+		...(filters.consignee_id ? { consignee_id: filters.consignee_id } : {}),
+		...(filters.delivery_status !== undefined && filters.delivery_status !== null ? { delivery_status: filters.delivery_status } : {}),
+		...(filters.messaging_status !== undefined && filters.messaging_status !== null ? { messaging_status: filters.messaging_status } : {}),
+	}
+}
 
 export const OPERATIONS = {
 	getByID: async function (id: string): Promise<ManifestItem> {

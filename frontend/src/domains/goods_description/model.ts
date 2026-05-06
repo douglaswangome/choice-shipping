@@ -1,9 +1,8 @@
 export type GoodsDescription = {
 	id: string;
-	manifestItemId: string;
+	manifest_item_id: string;
 	name: string;
 	quantity: number;
-	unitOfMeasureCode: string;
-	deliveredQuantity: number;
+	unit_of_measure_code: string;
+	delivered_quantity: number;
 }
-

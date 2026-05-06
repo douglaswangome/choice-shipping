@@ -4,7 +4,7 @@ import { createContext, useContext, useMemo } from 'react';
 import { OPERATIONS } from '@/domains/manifest_item/operations.ts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { emptyPaginatedResponse } from '@/shared/lib/paginatedResponse.ts';
-import { returnParams } from '@/shared/lib/returnParams.ts';
+import { returnParams } from '@/domains/manifest_item/operations.ts';
 
 type ManifestItemContextType = CustomContextType<ManifestItem>;
 
@@ -30,7 +30,7 @@ export function ManifestItemProvider({ children, filters }: CustomContextProps) 
 		return (queryAll.data ?? []).reduce((acc, curr) => {
 			acc[curr.id] = {
 				hbl: curr.hbl,
-				manifestId: curr.manifestId,
+				manifest_id: curr.manifest_id,
 			}
 			return acc;
 		}, {} as Record<string, any>);

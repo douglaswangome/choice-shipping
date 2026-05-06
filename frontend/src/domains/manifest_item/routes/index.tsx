@@ -5,6 +5,7 @@ import { Home } from '@/domains/manifest_item/routes/home.tsx';
 import { viewRoute } from '@/domains/manifest_item/routes/view.tsx';
 import { ManifestProvider } from '@/domains/manifest/context.tsx';
 import { PartyProvider } from '@/domains/party/context.tsx';
+import { DestPortProvider } from '@/domains/dest_port/context.tsx';
 
 function ManifestItemLayout() {
 	const filters = routes.useSearch();
@@ -13,7 +14,9 @@ function ManifestItemLayout() {
 		<ManifestItemProvider filters={filters}>
 			<ManifestProvider filters={{}}>
 				<PartyProvider filters={{}}>
-					<Outlet />
+					<DestPortProvider filters={{}}>
+						<Outlet />
+					</DestPortProvider>
 				</PartyProvider>
 			</ManifestProvider>
 		</ManifestItemProvider>

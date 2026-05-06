@@ -32,10 +32,7 @@ export function DestPortProvider({children, filters}: CustomContextProps) {
 
 	const destPortsMap = useMemo(() => {
 		return allDestPorts.reduce((acc, curr) => {
-			acc[curr.id] = {
-				city: curr.city,
-				country: curr.country,
-			}
+			acc[curr.id] = `${curr.city}, ${curr.country}`;
 			return acc;
 		}, {} as Record<string, any>)
 	}, [allDestPorts])

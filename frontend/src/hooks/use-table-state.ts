@@ -12,6 +12,7 @@ export function useTableState<T extends AnyRoute>(route: T) {
 	const state = useMemo(() => {
 		const sortString = (filters?.sort as string ?? "");
 		const [sortBy, sortDirection] = sortString.split(",", 2);
+
 		const rawGroupage = filters?.groupage;
 		let groupage: BooleanOrNull = null;
 
@@ -21,6 +22,28 @@ export function useTableState<T extends AnyRoute>(route: T) {
 			groupage = true;
 		} else if (rawGroupage === "false") {
 			groupage = false;
+		}
+
+		const rawIsShipper = filters?.is_shipper;
+		let is_shipper: BooleanOrNull = null;
+
+		if (rawIsShipper === true || rawIsShipper === false) {
+			is_shipper = rawIsShipper;
+		} else if (rawIsShipper === "true") {
+			is_shipper = true;
+		} else if (rawIsShipper === "false") {
+			is_shipper = false;
+		}
+
+		const rawIsConsignee = filters?.is_consignee;
+		let is_consignee: BooleanOrNull = null;
+
+		if (rawIsConsignee === true || rawIsConsignee === false) {
+			is_consignee = rawIsConsignee;
+		} else if (rawIsConsignee === "true") {
+			is_consignee = true;
+		} else if (rawIsConsignee === "false") {
+			is_consignee = false;
 		}
 
 		return {
@@ -33,11 +56,17 @@ export function useTableState<T extends AnyRoute>(route: T) {
 			date: (filters?.date as string) || null,
 			groupage,
 
-			manifest_id: filters?.manifest_id as string[] || [],
-			shipper_id: filters?.shipper_id as string[] || [],
-			consignee_id: filters?.consignee_id as string[] || [],
-			delivery_status: filters?.delivery_status as string[] || [],
-			messaging_status: filters?.messaging_status as string[] || [],
+			manifest_id: (filters?.manifest_id as string) || "",
+			shipper_id: (filters?.shipper_id as string) || "",
+			consignee_id: (filters?.consignee_id as string) || "",
+			delivery_status: (filters?.delivery_status as string) || "",
+			messaging_status: (filters?.messaging_status as string) || "",
+
+			manifest_item_id: (filters?.manifest_item_id as string) || "",
+
+			is_shipper,
+			is_consignee,
+
 		}
 	}, [filters])
 
@@ -86,6 +115,70 @@ export function useTableState<T extends AnyRoute>(route: T) {
 		await setFilters({ groupage, page: 1 } as any)
 	}
 
+	async function setManifestID(manifest_id: string[]) {
+		const value = Array.isArray(manifest_id)
+			? (manifest_id.length > 0 ? manifest_id.join(",") : undefined)
+			: (manifest_id || undefined);
+
+		await setFilters({ manifest_id: value, page: 1 } as any);
+	}
+
+	async function setShipperID(shipper_id: string[]) {
+		const value = Array.isArray(shipper_id)
+			? (shipper_id.length > 0 ? shipper_id.join(",") : undefined)
+			: (shipper_id || undefined);
+
+		await setFilters({ shipper_id: value, page: 1 } as any);
+	}
+
+	async function setConsigneeID(consignee_id: string[]) {
+		const value = Array.isArray(consignee_id)
+			? (consignee_id.length > 0 ? consignee_id.join(",") : undefined)
+			: (consignee_id || undefined);
+
+		await setFilters({ consignee_id: value, page: 1 } as any);
+	}
+
+	async function setDeliveryStatus(delivery_status: string[]) {
+		const value = Array.isArray(delivery_status)
+			? (delivery_status.length > 0 ? delivery_status.join(",") : undefined)
+			: (delivery_status || undefined);
+
+		await setFilters({ delivery_status: value, page: 1 } as any);
+	}
+
+	async function setMessagingStatus(messaging_status: string[]) {
+		const value = Array.isArray(messaging_status)
+			? (messaging_status.length > 0 ? messaging_status.join(",") : undefined)
+			: (messaging_status || undefined);
+
+		await setFilters({ messaging_status: value, page: 1 } as any);
+	}
+
+	async function setManifestItemID(manifest_item_id: string[]) {
+		const value = Array.isArray(manifest_item_id)
+			? (manifest_item_id.length > 0 ? manifest_item_id.join(",") : undefined)
+			: (manifest_item_id || undefined);
+
+		await setFilters({ manifest_item_id: value, page: 1 } as any);
+	}
+
+	async function setIsShipper(is_shipper: BooleanOrNull) {
+		if (is_shipper === null) {
+			await setFilters({ is_shipper: undefined, page: 1 } as any)
+			return;
+		}
+		await setFilters({ is_shipper, page: 1 } as any)
+	}
+
+	async function setIsConsignee(is_consignee: BooleanOrNull) {
+		if (is_consignee === null) {
+			await setFilters({ is_consignee: undefined, page: 1 } as any)
+			return;
+		}
+		await setFilters({ is_consignee, page: 1 } as any)
+	}
+
 	return {
 		state,
 		setPage,
@@ -95,5 +188,13 @@ export function useTableState<T extends AnyRoute>(route: T) {
 		setCreatedAt,
 		setDate,
 		setGroupage,
+		setManifestID,
+		setShipperID,
+		setConsigneeID,
+		setDeliveryStatus,
+		setMessagingStatus,
+		setManifestItemID,
+		setIsShipper,
+		setIsConsignee,
 	}
 }

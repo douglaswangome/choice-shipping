@@ -2,7 +2,15 @@ import type { Manifest } from '@/domains/manifest/model.ts';
 import { api } from '@/shared/lib/api.ts';
 import type { PaginatedResponse } from '@/shared/lib/paginatedResponse.ts';
 import dayjs from 'dayjs';
-import { returnParams } from '@/shared/lib/returnParams.ts';
+import { returnParams as rp } from '@/shared/lib/returnParams.ts';
+
+export async function returnParams(filters: Record<string, any> = {}) {
+	return {
+		...rp(filters),
+		...(filters.date ? { date: filters.date } : {}),
+		...(filters.groupage !== undefined && filters.groupage !== null ? { groupage: filters.groupage } : {}),
+	}
+}
 
 export const OPERATIONS = {
 	getByID: async function (id: string): Promise<Manifest> {
@@ -11,11 +19,7 @@ export const OPERATIONS = {
 	},
 	list: async function (filters: Record<string, any> = {}): Promise<PaginatedResponse<Manifest>> {
 		const response = await api.get<{ manifests: PaginatedResponse<Manifest> }>("/manifests", {
-			params: {
-				...returnParams(filters),
-				...(filters.date ? { date: filters.date } : {}),
-				...(filters.groupage !== undefined && filters.groupage !== null ? { groupage: filters.groupage } : {}),
-			},
+			params: returnParams(filters),
 		});
 		return response.data.manifests;
 	},
@@ -28,11 +32,7 @@ export const OPERATIONS = {
 			"/manifests/export",
 			{ ids, subtitle },
 			{
-				params: {
-					...returnParams(filters),
-					...(filters.date ? { date: filters.date } : {}),
-					...(filters.groupage !== undefined && filters.groupage !== null ? { groupage: filters.groupage } : {}),
-				},
+				params: returnParams(filters),
 				responseType: "blob",
 			},
 		);

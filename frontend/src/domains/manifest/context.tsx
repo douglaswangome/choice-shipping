@@ -4,20 +4,14 @@ import { createContext, useContext, useMemo } from 'react';
 import { OPERATIONS } from '@/domains/manifest/operations.ts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { emptyPaginatedResponse } from '@/shared/lib/paginatedResponse.ts';
-import { returnParams } from '@/shared/lib/returnParams.ts';
+import { returnParams } from '@/domains/manifest/operations.ts';
 
 type ManifestContextType = CustomContextType<Manifest>;
 
 const ManifestContext = createContext<ManifestContextType | null>(null);
 
 export function ManifestProvider({ children, filters }: CustomContextProps) {
-	const params = useMemo(() => {
-		return {
-			...returnParams(filters),
-			...(filters.date ? { date: filters.date } : {}),
-			...(filters.groupage !== undefined && filters.groupage !== null ? { groupage: filters.groupage } : {}),
-		}
-	}, [filters]);
+	const params = useMemo(() => returnParams(filters), [filters]);
 
 	const query = useQuery({
 		queryKey: ["manifests", params],

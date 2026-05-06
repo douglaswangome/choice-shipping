@@ -21,8 +21,8 @@ export function BooleanFilter({ label, value, setValue }: Props) {
 	}
 
 	return (
-		<Stack gap={"xs"}>
-			<Text c={"dimmed"} size={"sm"}>{label}</Text>
+		<Stack gap={0}>
+			<Text size={"sm"} fw={600}>{label}</Text>
 			<SegmentedControl
 				color={value === true ? "green" : value === false ? "red" : undefined}
 				data={[

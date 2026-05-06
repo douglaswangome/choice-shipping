@@ -31,9 +31,9 @@ export function GoodsDescriptionProvider({children, filters}: CustomContextProps
 			acc[curr.id] = {
 				name: curr.name,
 				quantity: curr.quantity,
-				unitOfMeasureCode: curr.unitOfMeasureCode,
-				deliveredQuantity: curr.deliveredQuantity,
-				manifestItemId: curr.manifestItemId,
+				unit_of_measure_code: curr.unit_of_measure_code,
+				delivered_quantity: curr.delivered_quantity,
+				manifest_item_id: curr.manifest_item_id,
 			}
 			return acc;
 		}, {} as Record<string, any>)
@@ -63,4 +63,3 @@ export function useGoodsDescriptionContext() {
 
 	return context;
 }
-
