@@ -14,11 +14,11 @@ export function App() {
 	});
 
 	return (
-		<MantineProvider theme={theme} defaultColorScheme={"light"}>
+		<MantineProvider theme={theme} defaultColorScheme={"dark"}>
 			<Toaster theme={"light"} />
 			<QueryClientProvider client={queryClient}>
 				<RouterProvider router={router} />
-				<ReactQueryDevtools buttonPosition={"top-right"} />
+				<ReactQueryDevtools buttonPosition={"top-left"} />
 				<TanStackRouterDevtools router={router} initialIsOpen={false} position={"bottom-right"} />
 			</QueryClientProvider>
 		</MantineProvider>

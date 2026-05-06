@@ -1,8 +1,23 @@
-import { AppShell, Button, Center, Divider, Flex, Image, Text } from "@mantine/core";
-import { DotsSixVerticalIcon } from '@phosphor-icons/react';
+import {
+	AppShell,
+	Button,
+	Center,
+	Divider,
+	Flex,
+	Group,
+	Image,
+	Switch,
+	Text,
+	useComputedColorScheme,
+	useMantineColorScheme,
+} from "@mantine/core";
+import { DotsSixVerticalIcon, MoonStarsIcon, SunIcon } from '@phosphor-icons/react';
 import { Link, Outlet } from "@tanstack/react-router";
 
 export function Layout() {
+	const { setColorScheme } = useMantineColorScheme();
+	const computedColorScheme = useComputedColorScheme('light', { getInitialValueInEffect: true });
+
 	return (
 		<AppShell
 			layout="alt"
@@ -18,7 +33,19 @@ export function Layout() {
 			px={"lg"}
 		>
 			<AppShell.Header px={"xs"}>
-				Header
+				<Group
+					align="center"
+					justify="flex-end"
+					h="100%"
+				>
+					<Switch
+						size="md"
+						onLabel={<SunIcon size={16} />}
+						offLabel={<MoonStarsIcon size={16} />}
+						checked={computedColorScheme === 'dark'}
+						onChange={() => setColorScheme(computedColorScheme === 'light' ? 'dark' : 'light')}
+					/>
+				</Group>
 			</AppShell.Header>
 			<AppShell.Navbar p={"xs"}>
 				<Center mt={"sm"}>
