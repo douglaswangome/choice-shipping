@@ -48,6 +48,12 @@ func SetupRoutes(application *app.Application) *chi.Mux {
 	router.Get("/manifest_items/all", application.ManifestItemHandler.HandleListAllManifestItems)
 	router.Post("/manifest_items/export", application.ManifestItemHandler.HandleExportManifestItems)
 
+	router.Post("/delivery_notes", application.DeliveryNoteHandler.HandleCreateDeliveryNote)
+	router.Get("/delivery_notes/{id}", application.DeliveryNoteHandler.HandleGetDeliveryNoteByID)
+	router.Get("/delivery_notes", application.DeliveryNoteHandler.HandleListDeliveryNotes)
+	router.Delete("/delivery_notes/{id}", application.DeliveryNoteHandler.HandleDeleteDeliveryNote)
+	router.Post("/delivery_notes/export", application.DeliveryNoteHandler.HandleExportDeliveryNotes)
+
 	router.Post("/sms/send", application.SmsHandler.HandleSendSMS)
 
 	return router

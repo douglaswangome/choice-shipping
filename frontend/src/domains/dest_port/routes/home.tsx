@@ -14,7 +14,9 @@ export function Home() {
 	const { table, state, setPage, setSize, setSearch } = useTable<typeof routes, DestPort>({
 		route: routes,
 		data: response,
-		columns: getColumns(),
+		columns: getColumns({
+			onView: async(d) => await navigate({ to: "/dest_ports/view/$id", params: { id: d.id }})
+		}),
 	});
 
 	const subtitle = "List of destination ports in the system";
@@ -35,7 +37,6 @@ export function Home() {
 				children: null,
 			}}
 			onExport={(ids, filters) => OPERATIONS.download(ids, filters, subtitle)}
-			onView={async(d) => await navigate({ to: "/dest_ports/view/$id", params: { id: d.id }})}
 			routes={routes}
 		/>
 	)

@@ -1,0 +1,38 @@
+import { DeliveryNoteProvider } from "@/domains/delivery_note/context.tsx";
+import { createRoute, Outlet } from "@tanstack/react-router";
+import { rootRoute } from "@/router.tsx";
+import { Home } from "@/domains/delivery_note/routes/home.tsx";
+import { viewRoute } from "@/domains/delivery_note/routes/view.tsx";
+import { ManifestProvider } from "@/domains/manifest/context.tsx";
+import { ManifestItemProvider } from "@/domains/manifest_item/context.tsx";
+import { GoodsDescriptionProvider } from "@/domains/goods_description/context.tsx";
+
+function DeliveryNoteLayout() {
+  const filters = routes.useSearch();
+
+  return (
+    <DeliveryNoteProvider filters={filters}>
+      <ManifestItemProvider filters={{}}>
+        <ManifestProvider filters={{}}>
+          <GoodsDescriptionProvider filters={{}}>
+            <Outlet />
+          </GoodsDescriptionProvider>
+        </ManifestProvider>
+      </ManifestItemProvider>
+    </DeliveryNoteProvider>
+  );
+}
+
+export const routes = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/delivery_notes",
+  component: DeliveryNoteLayout,
+});
+
+const indexRoute = createRoute({
+  getParentRoute: () => routes,
+  path: "/",
+  component: Home,
+});
+
+export const routeTree = routes.addChildren([indexRoute, viewRoute]);

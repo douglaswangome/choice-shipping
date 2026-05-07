@@ -26,6 +26,8 @@ import {
 } from '@phosphor-icons/react';
 import { DELIVERY_STATUSES, MESSAGING_STATUSES } from '@/domains/manifest_item/constants.ts';
 import { useSendSMS } from '@/domains/manifest/mutations.ts';
+import { useDisclosure } from '@mantine/hooks';
+import { CreateModal } from '@/domains/delivery_note/components/CreateModal.tsx';
 
 type Props = {
 	manifest_id: string;
@@ -111,8 +113,12 @@ export function ItemsWithGoods({ manifest_id, items, goods, parties, isLoading }
 		});
 	}
 
-	function handleAddDeliveredQuantity(itemID: string) {
-		console.log("Add delivered quantity for manifest item:", itemID);
+	const [deliveryNoteItem, setDeliveryNoteItem] = useState<ManifestItem | null>(null);
+	const [deliveryNoteOpened, { open: openDeliveryNote, close: closeDeliveryNote }] = useDisclosure(false);
+
+	function handleAddDeliveredQuantity(item: ManifestItem) {
+		setDeliveryNoteItem(item);
+		openDeliveryNote();
 	}
 
 	const selectedCount = selectedIDs.size;
@@ -220,6 +226,7 @@ export function ItemsWithGoods({ manifest_id, items, goods, parties, isLoading }
 														</Badge>
 													);
 												})()}
+												<Divider orientation={"vertical"} ml={"xs"}/>
 												<ActionIcon
 													c="default"
 													component="span"
@@ -248,6 +255,7 @@ export function ItemsWithGoods({ manifest_id, items, goods, parties, isLoading }
 													onClick={(e) => e.stopPropagation()}
 													onMouseDown={(e) => e.stopPropagation()}
 													onKeyDown={(e) => e.stopPropagation()}
+													mr={"sm"}
 												>
 													<Menu withinPortal position="bottom-end" shadow="md">
 														<Menu.Target>
@@ -270,7 +278,7 @@ export function ItemsWithGoods({ manifest_id, items, goods, parties, isLoading }
 															</Menu.Item>
 															<Menu.Item
 																leftSection={<PlusCircleIcon size={16} />}
-																onClick={() => handleAddDeliveredQuantity(item.id)}
+																onClick={() => handleAddDeliveredQuantity(item)}
 															>
 																Add Delivered Quantity
 															</Menu.Item>
@@ -333,6 +341,16 @@ export function ItemsWithGoods({ manifest_id, items, goods, parties, isLoading }
 					</Accordion>
 				)}
 			</Stack>
+
+			{deliveryNoteItem && (
+				<CreateModal
+					manifest_id={manifest_id}
+					opened={deliveryNoteOpened}
+					onClose={closeDeliveryNote}
+					item={deliveryNoteItem}
+					goods={goodsByItem[deliveryNoteItem.id] ?? []}
+				/>
+			)}
 		</Card>
 	);
 }

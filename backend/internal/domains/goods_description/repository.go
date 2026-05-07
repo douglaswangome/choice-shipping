@@ -57,6 +57,20 @@ func (repo *PostgresGoodsDescriptionRepository) GetGoodsDescriptionByID(id uuid.
 	return goodsDescription, nil
 }
 
+func (repo *PostgresGoodsDescriptionRepository) UpdateDeliveryQuantity(id uuid.UUID, deliveredQuantity int) error {
+	query := `
+		UPDATE goods_descriptions
+		SET delivered_quantity = $1
+		WHERE id = $2
+	`
+	return database.ExecWithRowsAffected(
+		repo.Database,
+		query,
+		deliveredQuantity,
+		id,
+	)
+}
+
 func (repo *PostgresGoodsDescriptionRepository) ListGoodsDescriptions(query query_params.QueryParams) ([]*GoodsDescription, int, error) {
 	allowed := map[string]bool{"id": true, "manifest_item_id": true, "name": true, "quantity": true, "unit_of_measure_code": true, "delivered_quantity": true}
 	b := query_params.NewQueryBuilder(

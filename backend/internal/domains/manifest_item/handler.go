@@ -149,7 +149,7 @@ func (h *Handler) HandleExportManifestItems(w http.ResponseWriter, req *http.Req
 	err := json.NewDecoder(req.Body).Decode(&body)
 	if err != nil {
 		h.Logger.Println("Error decoding body:", err)
-		_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": "invalid body payloadcc"})
+		_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": "invalid body payload"})
 		return
 	}
 

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/douglaswangome/choice_shipping/backend/internal/database"
+	"github.com/douglaswangome/choice_shipping/backend/internal/domains/delivery_note"
 	"github.com/douglaswangome/choice_shipping/backend/internal/domains/dest_port"
 	"github.com/douglaswangome/choice_shipping/backend/internal/domains/goods_description"
 	"github.com/douglaswangome/choice_shipping/backend/internal/domains/manifest"
@@ -33,6 +34,7 @@ type Application struct {
 	DestPortHandler         *dest_port.Handler
 	GoodsDescriptionHandler *goods_description.Handler
 	SmsHandler              *sms.Handler
+	DeliveryNoteHandler     *delivery_note.Handler
 }
 
 func NewApplication() (*Application, error) {
@@ -89,6 +91,9 @@ func NewApplication() (*Application, error) {
 	messagingService := sms.NewMessagingService(manifestItemRepository)
 	smsHandler := sms.NewSmsHandler(logger, messagingService)
 
+	deliveryNoteRepository := delivery_note.NewPostgresDeliveryNoteRepository(db)
+	deliveryNoteHandler := delivery_note.NewDeliveryNoteHandler(logger, deliveryNoteRepository)
+
 	app := &Application{
 		Logger:                  logger,
 		Environment:             env,
@@ -101,6 +106,7 @@ func NewApplication() (*Application, error) {
 		DestPortHandler:         destPortHandler,
 		GoodsDescriptionHandler: goodsDescriptionHandler,
 		SmsHandler:              smsHandler,
+		DeliveryNoteHandler:     deliveryNoteHandler,
 	}
 
 	return app, nil

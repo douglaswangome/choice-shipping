@@ -25,7 +25,7 @@ export function ROTable({ goodsDescription }:Props) {
 			<Table.Tbody>
 				<Table.Tr>
 					<Table.Th w={"20%"} style={{ whiteSpace: "nowrap" }}>Manifest Item</Table.Th>
-					<Table.Td>{manifestItems[goodsDescription.manifest_item_id].hbl} ({manifests[manifestItems[goodsDescription.manifest_item_id].manifestID].name})</Table.Td>
+					<Table.Td>{manifestItems[goodsDescription.manifest_item_id].hbl} ({manifests[manifestItems[goodsDescription.manifest_item_id].manifest_id].name})</Table.Td>
 				</Table.Tr>
 				<Table.Tr>
 					<Table.Th>Name</Table.Th>
