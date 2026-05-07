@@ -168,6 +168,7 @@ export function ItemsWithGoods({ manifest_id, items, goods, parties, isLoading }
 								<Menu.Item
 									leftSection={<PaperPlaneTiltIcon size={16} />}
 									onClick={handleBulkSendMessages}
+									disabled={items.some((item) => selectedIDs.has(item.id) && item.message_status === "sent")}
 								>
 									Send Delivery Messages
 								</Menu.Item>
@@ -240,7 +241,7 @@ export function ItemsWithGoods({ manifest_id, items, goods, parties, isLoading }
 														}
 													}}
 												>
-													{isSelected(item.id) ? <CheckSquareIcon size={16} /> : <SquareIcon size={16} />}
+													{isSelected(item.id) ? <CheckSquareIcon size={20} /> : <SquareIcon size={20} />}
 												</ActionIcon>
 
 												<Paper
@@ -263,6 +264,7 @@ export function ItemsWithGoods({ manifest_id, items, goods, parties, isLoading }
 															<Menu.Item
 																leftSection={<PaperPlaneTiltIcon size={16} />}
 																onClick={() => handleSendMessage(item)}
+																disabled={item.message_status === "sent"}
 															>
 																Send Delivery Message
 															</Menu.Item>
