@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/douglaswangome/choice_shipping/backend/internal/database"
-	"github.com/douglaswangome/choice_shipping/backend/internal/utils/query_params"
 	"github.com/google/uuid"
 )
 
@@ -152,42 +151,57 @@ func (repo *PostgresAuthRepository) RecordLoginHistory(authID *uuid.UUID, ip, ua
 	`, authID, ip, ua, success, reasonPtr)
 }
 
-func (repo *PostgresAuthRepository) ListStaff(query query_params.QueryParams) ([]*Staff, int, error) {
-	allowed := map[string]bool{"name": true, "phone": true, "created_at": true}
-	b := query_params.NewQueryBuilder(
-		"staff",
-		"id, name, phone, created_at, updated_at",
-		query,
-		allowed,
-		"created_at DESC",
-		false,
-		"name", "phone",
-	)
-
-	totalItems, err := database.CountQuery(repo.Database, b.CountQuery(), b.Args...)
-	if err != nil {
-		return nil, 0, err
-	}
-
-	staff, err := database.QueryRows(repo.Database, b.DataQuery(), scanStaff, b.DataArgs()...)
-	if err != nil {
-		return nil, 0, err
-	}
-
-	return staff, totalItems, nil
-}
-
-func (repo *PostgresAuthRepository) ListAllStaff() ([]*Staff, error) {
+func (repo *PostgresAuthRepository) CreatePasswordResetCode(authID uuid.UUID, codeHash string, expiresAt time.Time) error {
 	query := `
-		SELECT id, name, phone, created_at, updated_at
-		FROM staff
-		ORDER BY created_at DESC
+		INSERT INTO password_reset_codes (auth_id, code_hash, expires_at)
+		VALUES ($1, $2, $3)
 	`
-	return database.QueryRows(repo.Database, query, scanStaff)
+	return database.ExecWithRowsAffected(
+		repo.Database,
+		query,
+		authID,
+		codeHash,
+		expiresAt,
+	)
 }
 
-func scanStaff(rows *sql.Rows) (*Staff, error) {
-	s := &Staff{}
-	err := rows.Scan(&s.ID, &s.Name, &s.Phone, &s.CreatedAt, &s.UpdatedAt)
-	return s, err
+func (repo *PostgresAuthRepository) GetValidResetCode(authID uuid.UUID) (*PasswordResetCode, error) {
+	query := `
+		SELECT id, auth_id, code_hash, expires_at, used_at, created_at
+		FROM password_reset_codes
+		WHERE auth_id = $1
+		  AND used_at IS NULL
+		  AND expires_at > NOW()
+		ORDER BY created_at DESC
+		LIMIT 1
+	`
+	row := repo.Database.QueryRow(query, authID)
+
+	code := &PasswordResetCode{}
+	err := row.Scan(
+		&code.ID,
+		&code.AuthID,
+		&code.CodeHash,
+		&code.ExpiresAt,
+		&code.UsedAt,
+		&code.CreatedAt,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return code, nil
+}
+
+func (repo *PostgresAuthRepository) MarkResetCodeUsed(id uuid.UUID) error {
+	query := `
+		UPDATE password_reset_codes
+		SET used_at = NOW()
+		WHERE id = $1
+	`
+	return database.ExecWithRowsAffected(
+		repo.Database,
+		query,
+		id,
+	)
 }

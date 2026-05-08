@@ -13,9 +13,10 @@ CREATE TABLE IF NOT EXISTS roles (
 -- Permissions — one row per table per action
 CREATE TABLE IF NOT EXISTS permissions (
 	id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-	table_name VARCHAR(20) NOT NULL UNIQUE,
-	action VARCHAR(20) NOT NULL UNIQUE CHECK (action IN ('create', 'read', 'update', 'delete', 'export')),
+	table_name VARCHAR(30) NOT NULL,
+	action VARCHAR(20) NOT NULL CHECK (action IN ('create', 'read', 'update', 'delete', 'export')),
 	created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+	UNIQUE (table_name, action)
 );
 
 -- Role <-> Permission mapping
@@ -30,6 +31,7 @@ CREATE TABLE IF NOT EXISTS staff (
 	id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
 	name VARCHAR(100) NOT NULL,
 	phone VARCHAR(20)  NOT NULL UNIQUE,
+	is_deleted BOOLEAN NOT NULL DEFAULT FALSE, -- soft delete flag
 	created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 	updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -101,7 +103,7 @@ CREATE INDEX idx_login_history_logged_at ON login_history (logged_at);
 -- Password reset codes — short-lived, one-time use codes for password recovery
 CREATE TABLE IF NOT EXISTS staff_password_reset_codes (
 	id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-	auth_id uuid NOT NULL REFERENCES staff_auth(id) ON DELETE CASCADE,
+	auth_id uuid NOT NULL REFERENCES auth(id) ON DELETE CASCADE,
 	code_hash TEXT NOT NULL, -- SHA-256 hash of the 6-digit code
 	expires_at TIMESTAMPTZ NOT NULL, -- short TTL e.g. 10 minutes
 	used_at TIMESTAMPTZ, -- null until redeemed
@@ -166,7 +168,7 @@ VALUES
   ('role_permissions', 'delete'),
   ('login_history', 'read'),
   ('auth_tokens', 'read'),
-  ('blacklisted_tokens', 'read')
+  ('blacklisted_tokens', 'read');
 
 -- ── Seed initial admin role with all permissions ───────────────────────────────
 INSERT INTO roles (id, name, description)

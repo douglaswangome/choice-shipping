@@ -4,17 +4,8 @@ import (
 	"database/sql"
 	"time"
 
-	"github.com/douglaswangome/choice_shipping/backend/internal/utils/query_params"
 	"github.com/google/uuid"
 )
-
-type Staff struct {
-	ID        uuid.UUID `json:"id"`
-	Name      string    `json:"name"`
-	Phone     string    `json:"phone"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
-}
 
 type Auth struct {
 	ID                 uuid.UUID  `json:"id"`
@@ -37,6 +28,7 @@ type authRecord struct {
 	Password           string
 	IsActive           bool
 	MustChangePassword bool
+	Permissions        []string
 }
 
 type RegisterRequest struct {
@@ -100,10 +92,7 @@ type Repository interface {
 	IsTokenBlacklisted(tokenHash string) (bool, error)
 	GetAuthIDByAccessToken(tokenHash string) (uuid.UUID, error)
 	RecordLoginHistory(authID *uuid.UUID, ip, ua string, success bool, reason string)
-	ListStaff(query query_params.QueryParams) ([]*Staff, int, error)
-	ListAllStaff() ([]*Staff, error)
 	CreatePasswordResetCode(authID uuid.UUID, codeHash string, expiresAt time.Time) error
 	GetValidResetCode(authID uuid.UUID) (*PasswordResetCode, error)
 	MarkResetCodeUsed(id uuid.UUID) error
-	GetAuthByPhone(phone string) (*authRecord, error)
 }

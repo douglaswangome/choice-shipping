@@ -10,14 +10,17 @@ import (
 	"time"
 
 	"github.com/douglaswangome/choice_shipping/backend/internal/database"
-	"github.com/douglaswangome/choice_shipping/backend/internal/domains/auth"
 	"github.com/douglaswangome/choice_shipping/backend/internal/domains/delivery_note"
 	"github.com/douglaswangome/choice_shipping/backend/internal/domains/dest_port"
 	"github.com/douglaswangome/choice_shipping/backend/internal/domains/goods_description"
 	"github.com/douglaswangome/choice_shipping/backend/internal/domains/manifest"
 	"github.com/douglaswangome/choice_shipping/backend/internal/domains/manifest_item"
 	"github.com/douglaswangome/choice_shipping/backend/internal/domains/party"
+	"github.com/douglaswangome/choice_shipping/backend/internal/domains/role"
+	permission2 "github.com/douglaswangome/choice_shipping/backend/internal/domains/role/permission"
 	"github.com/douglaswangome/choice_shipping/backend/internal/domains/sms"
+	"github.com/douglaswangome/choice_shipping/backend/internal/domains/staff"
+	"github.com/douglaswangome/choice_shipping/backend/internal/domains/staff/auth"
 	"github.com/douglaswangome/choice_shipping/backend/internal/utils"
 	"github.com/douglaswangome/choice_shipping/backend/migrations"
 	"github.com/joho/godotenv"
@@ -37,6 +40,9 @@ type Application struct {
 	SmsHandler              *sms.Handler
 	DeliveryNoteHandler     *delivery_note.Handler
 	AuthHandler             *auth.Handler
+	StaffHandler            *staff.Handler
+	RoleHandler             *role.Handler
+	PermissionHandler       *permission2.Handler
 }
 
 func NewApplication() (*Application, error) {
@@ -97,8 +103,17 @@ func NewApplication() (*Application, error) {
 	deliveryNoteHandler := delivery_note.NewDeliveryNoteHandler(logger, deliveryNoteRepository)
 
 	authRepository := auth.NewPostgresAuthRepository(db)
-	authService := auth.NewAuthService(db, authRepository)
+	authService := auth.NewAuthService(db, authRepository, messagingService)
 	authHandler := auth.NewAuthHandler(logger, authService)
+
+	staffRepository := staff.NewPostgresStaffRepository(db)
+	staffHandler := staff.NewStaffHandler(logger, staffRepository)
+
+	roleRepository := role.NewPostgresRoleRepository(db)
+	roleHandler := role.NewRoleHandler(logger, roleRepository)
+
+	permissionRepository := permission2.NewPostgresPermissionRepository(db)
+	permissionHandler := permission2.NewPermissionHandler(logger, permissionRepository)
 
 	app := &Application{
 		Logger:                  logger,
@@ -114,6 +129,9 @@ func NewApplication() (*Application, error) {
 		SmsHandler:              smsHandler,
 		DeliveryNoteHandler:     deliveryNoteHandler,
 		AuthHandler:             authHandler,
+		StaffHandler:            staffHandler,
+		RoleHandler:             roleHandler,
+		PermissionHandler:       permissionHandler,
 	}
 
 	return app, nil

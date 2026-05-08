@@ -38,6 +38,23 @@ func SetupRoutes(application *app.Application) *chi.Mux {
 	router.Get("/dest_ports/all", application.DestPortHandler.HandleListAllDestPorts)
 	router.Post("/dest_ports/export", application.DestPortHandler.HandleExportDestPorts)
 
+	router.Get("/staff/{id}", application.StaffHandler.HandleGetStaffByID)
+	router.Put("/staff/{id}", application.StaffHandler.HandleUpdateStaff)
+	router.Delete("/staff/{id}", application.StaffHandler.HandleDeleteStaff)
+	router.Get("/staff", application.StaffHandler.HandleListStaff)
+	router.Get("/staff/all", application.StaffHandler.HandleListAllStaff)
+	router.Post("/staff/export", application.StaffHandler.HandleExportStaff)
+
+	router.Post("/roles", application.RoleHandler.HandleCreateRole)
+	router.Get("/roles/{id}", application.RoleHandler.HandleGetRoleByID)
+	router.Put("/roles/{id}", application.RoleHandler.HandleUpdateRole)
+	router.Delete("/roles/{id}", application.RoleHandler.HandleDeleteRole)
+	router.Get("/roles", application.RoleHandler.HandleListRoles)
+	router.Get("/roles/all", application.RoleHandler.HandleListAllRoles)
+	router.Post("/roles/export", application.RoleHandler.HandleExportRoles)
+
+	router.Get("/permissions/all", application.PermissionHandler.HandleListAllPermissions)
+
 	router.Get("/goods_descriptions/{id}", application.GoodsDescriptionHandler.HandleGetGoodsDescriptionByID)
 	router.Get("/goods_descriptions", application.GoodsDescriptionHandler.HandleListGoodsDescriptions)
 	router.Get("/goods_descriptions/all", application.GoodsDescriptionHandler.HandleListAllGoodsDescriptions)

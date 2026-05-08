@@ -21,17 +21,17 @@ const (
 )
 
 type Service struct {
-	DB         *sql.DB
-	Repo       Repository
-	SMSService *sms.MessagingService
-	SMSUrl     string
+	DB               *sql.DB
+	Repo             Repository
+	MessagingService *sms.MessagingService
+	SMSUrl           string
 }
 
 func NewAuthService(db *sql.DB, repo Repository, smsService *sms.MessagingService) *Service {
 	return &Service{
-		DB:         db,
-		Repo:       repo,
-		SMSService: smsService,
+		DB:               db,
+		Repo:             repo,
+		MessagingService: smsService,
 	}
 }
 
@@ -217,7 +217,7 @@ func (s *Service) RefreshToken(rawRefresh, ip, ua string) (string, error) {
 }
 
 func (s *Service) RequestPasswordReset(req ResetPasswordRequest, ip string) error {
-	auth, err := s.Repo.GetAuthByPhone(req.Phone)
+	auth, err := s.Repo.GetAuthByUsernameOrPhone(req.Phone)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil
@@ -241,7 +241,7 @@ func (s *Service) RequestPasswordReset(req ResetPasswordRequest, ip string) erro
 
 	// Send via SMS
 	message := fmt.Sprintf("Your Choice Shipping password reset code is: %s. Valid for 10 minutes. Do not share this code.", code)
-	if err := s.SMSService.SendMessage(nil, []sms.SMS{{
+	if err := s.MessagingService.SendMessage(nil, []sms.SMS{{
 		Phone:   req.Phone,
 		Message: message,
 	}}); err != nil {
@@ -253,7 +253,7 @@ func (s *Service) RequestPasswordReset(req ResetPasswordRequest, ip string) erro
 }
 
 func (s *Service) VerifyResetCode(req VerifyResetCodeRequest, ip string) error {
-	auth, err := s.Repo.GetAuthByPhone(req.Phone)
+	auth, err := s.Repo.GetAuthByUsernameOrPhone(req.Phone)
 	if err != nil {
 		return errors.New("invalid request")
 	}

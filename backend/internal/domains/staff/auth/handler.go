@@ -2,7 +2,9 @@ package auth
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"log"
 	"net/http"
 	"strings"
@@ -186,15 +188,27 @@ func (h *Handler) HandleMe(w http.ResponseWriter, r *http.Request) {
 
 	record, err := h.Service.Repo.GetAuthByID(authID)
 	if err != nil {
-		_ = utils.WriteJson(w, http.StatusUnauthorized, utils.Envelope{"error": "not authenticated"})
+		if errors.Is(err, sql.ErrNoRows) {
+			_ = utils.WriteJson(w, http.StatusUnauthorized, utils.Envelope{"error": "not authenticated"})
+			return
+		}
+		h.Logger.Println("Error fetching auth record:", err)
+		_ = utils.WriteJson(w, http.StatusInternalServerError, utils.Envelope{"error": "failed to fetch user"})
+		return
+	}
+
+	if !record.IsActive {
+		_ = utils.WriteJson(w, http.StatusForbidden, utils.Envelope{"error": "account is inactive"})
 		return
 	}
 
 	_ = utils.WriteJson(w, http.StatusOK, utils.Envelope{"auth": map[string]any{
-		"id":       record.ID,
-		"staff_id": record.StaffID,
-		"username": record.Username,
-		"role":     record.RoleID,
+		"id":                   record.ID,
+		"staff_id":             record.StaffID,
+		"username":             record.Username,
+		"role_id":              record.RoleID,
+		"permissions":          record.Permissions,
+		"must_change_password": record.MustChangePassword,
 	}})
 }
 

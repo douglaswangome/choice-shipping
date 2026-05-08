@@ -27,7 +27,6 @@ export function Layout() {
   return (
     <AppShell
       layout="alt"
-      header={{ height: 72 }}
       navbar={{ width: 300, breakpoint: "sm" }}
       styles={{
         header: {
@@ -38,19 +37,6 @@ export function Layout() {
       }}
       px={"lg"}
     >
-      <AppShell.Header px={"xs"}>
-        <Group align="center" justify="flex-end" h="100%" mr={"sm"}>
-          <Switch
-            size="md"
-            onLabel={<SunIcon size={16} />}
-            offLabel={<MoonStarsIcon size={16} />}
-            checked={computedColorScheme === "dark"}
-            onChange={() =>
-              setColorScheme(computedColorScheme === "light" ? "dark" : "light")
-            }
-          />
-        </Group>
-      </AppShell.Header>
       <AppShell.Navbar p={"xs"}>
         <Center mt={"sm"}>
           <Image src={"/logo.png"} w={100} />
@@ -114,6 +100,37 @@ export function Layout() {
           >
             Destination Ports
           </Button>
+          <Button
+            variant={"subtle"}
+            justify={"left"}
+            leftSection={<DotsSixVerticalIcon size={16} />}
+            component={Link}
+            to={"/staff"}
+          >
+            Staff
+          </Button>
+          <Button
+            variant={"subtle"}
+            justify={"left"}
+            leftSection={<DotsSixVerticalIcon size={16} />}
+            component={Link}
+            to={"/roles"}
+          >
+            Roles
+          </Button>
+          <Divider/>
+          <Group>
+            <Switch
+              size="md"
+              onLabel={<SunIcon size={16} />}
+              offLabel={<MoonStarsIcon size={16} />}
+              checked={computedColorScheme === "dark"}
+              onChange={() =>
+                setColorScheme(computedColorScheme === "light" ? "dark" : "light")
+              }
+            />
+            <Text size={"sm"}>Switch to {computedColorScheme === "light" ? "dark" : "light"} mode</Text>
+          </Group>
         </Flex>
       </AppShell.Navbar>
       <AppShell.Main style={{ display: "flex", flexDirection: "column" }}>
