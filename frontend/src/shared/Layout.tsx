@@ -24,6 +24,18 @@ export function Layout() {
     getInitialValueInEffect: true,
   });
 
+  const items = [
+    { label: 'Dashboard', path: '/'},
+    { label: 'Manifests', path: '/manifests'},
+    { label: 'Manifest Items', path: '/manifest_items'},
+    { label: 'Parties', path: '/parties'},
+    { label: 'Destination Ports', path: '/dest_ports'},
+    { label: 'Goods Descriptions', path: '/goods_descriptions'},
+    { label: 'Delivery Notes', path: '/delivery_notes'},
+    { label: 'Staff', path: '/staff'},
+    { label: 'Roles', path: '/roles'}
+  ];
+
   return (
     <AppShell
       layout="alt"
@@ -46,6 +58,18 @@ export function Layout() {
           <Text tt={"uppercase"} c={"dimmed"} size={"xs"}>
             Applications
           </Text>
+          {items.map((item) => (
+            <Button
+              key={item.path}
+              variant={"subtle"}
+              justify={"left"}
+              leftSection={<DotsSixVerticalIcon size={16} />}
+              component={Link}
+              to={item.path}
+            >
+
+            </Button>
+          ))}
           <Button
             variant={"subtle"}
             justify={"left"}

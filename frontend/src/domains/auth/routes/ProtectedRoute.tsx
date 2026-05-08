@@ -1,6 +1,7 @@
-import { createRoute, redirect, Outlet } from '@tanstack/react-router';
+import { createRoute, redirect } from '@tanstack/react-router';
 import { rootRoute } from '@/router.tsx';
 import { OPERATIONS } from '@/domains/auth/operations.ts';
+import { Layout } from '@/shared/Layout.tsx';
 
 export const protectedRoute = createRoute({
 	getParentRoute: () => rootRoute,
@@ -15,5 +16,5 @@ export const protectedRoute = createRoute({
 			});
 		}
 	},
-	component: () => <Outlet />,
+	component: Layout,
 });

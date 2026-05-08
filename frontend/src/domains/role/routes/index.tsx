@@ -1,6 +1,6 @@
 import { RoleProvider } from '@/domains/role/context.tsx';
 import { createRoute, Outlet } from '@tanstack/react-router';
-import { rootRoute } from '@/router.tsx';
+import { protectedRoute } from '@/domains/auth/routes/ProtectedRoute.tsx';
 import { Home } from '@/domains/role/routes/home.tsx';
 import { addRoute } from '@/domains/role/routes/add.tsx';
 import { updateRoute } from '@/domains/role/routes/update.tsx';
@@ -17,7 +17,7 @@ function RoleLayout() {
 }
 
 export const routes = createRoute({
-	getParentRoute: () => rootRoute,
+	getParentRoute: () => protectedRoute,
 	path: '/roles',
 	component: RoleLayout,
 });

@@ -1,6 +1,6 @@
 import { GoodsDescriptionProvider } from '@/domains/goods_description/context.tsx';
 import { createRoute, Outlet } from '@tanstack/react-router';
-import { rootRoute } from '@/router.tsx';
+import { protectedRoute } from '@/domains/auth/routes/ProtectedRoute.tsx';
 import { Home } from '@/domains/goods_description/routes/home.tsx';
 import { viewRoute } from '@/domains/goods_description/routes/view.tsx';
 import { ManifestItemProvider } from '@/domains/manifest_item/context.tsx';
@@ -21,7 +21,7 @@ function GoodsDescriptionLayout() {
 }
 
 export const routes = createRoute({
-	getParentRoute: () => rootRoute,
+	getParentRoute: () => protectedRoute,
 	path: "/goods_descriptions",
 	component: GoodsDescriptionLayout,
 })

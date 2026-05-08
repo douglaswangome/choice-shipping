@@ -1,12 +1,11 @@
 import {
   createRootRouteWithContext,
   createRoute,
-  createRouter,
+  createRouter, Outlet,
 } from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
 import { queryClient } from "@/shared/lib/queryClient.ts";
 import { Title } from "@mantine/core";
-import { Layout } from "@/shared/Layout.tsx";
 import { protectedRoute } from "@/domains/auth/routes/ProtectedRoute.tsx";
 import { adminRoute } from "@/domains/auth/routes/AdminRoute.tsx";
 import {
@@ -29,7 +28,7 @@ export const rootRoute = createRootRouteWithContext<{
 }>()({
   component: () => (
     <PermissionProvider>
-      <Layout />
+      <Outlet />
     </PermissionProvider>
   ),
 });

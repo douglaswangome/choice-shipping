@@ -1,8 +1,8 @@
 import { PartyProvider } from '@/domains/party/context.tsx';
 import { createRoute, Outlet } from '@tanstack/react-router';
-import { rootRoute } from '@/router.tsx';
 import { Home } from '@/domains/party/routes/home.tsx';
 import { viewRoute } from '@/domains/party/routes/view.tsx';
+import { protectedRoute } from '@/domains/auth/routes/ProtectedRoute.tsx';
 
 function PartyLayout() {
 	const filters = routes.useSearch();
@@ -15,7 +15,7 @@ function PartyLayout() {
 }
 
 export const routes = createRoute({
-	getParentRoute: () => rootRoute,
+	getParentRoute: () => protectedRoute,
 	path: "/parties",
 	component: PartyLayout,
 })

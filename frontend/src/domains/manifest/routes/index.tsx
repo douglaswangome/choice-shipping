@@ -1,6 +1,6 @@
 import { ManifestProvider } from '@/domains/manifest/context.tsx';
 import { createRoute, Outlet } from '@tanstack/react-router';
-import { rootRoute } from '@/router.tsx';
+import { protectedRoute } from '@/domains/auth/routes/ProtectedRoute.tsx';
 import { Home } from '@/domains/manifest/routes/home.tsx';
 import { viewRoute } from '@/domains/manifest/routes/view.tsx';
 import { ManifestUpload } from '@/domains/manifest/components/Upload.tsx';
@@ -16,7 +16,7 @@ function ManifestLayout() {
 }
 
 export const routes = createRoute({
-	getParentRoute: () => rootRoute,
+	getParentRoute: () => protectedRoute,
 	path: "/manifests",
 	component: ManifestLayout,
 });

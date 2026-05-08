@@ -1,6 +1,6 @@
 import { StaffProvider } from "@/domains/staff/context.tsx";
 import { createRoute, Outlet } from "@tanstack/react-router";
-import { rootRoute } from "@/router.tsx";
+import { protectedRoute } from '@/domains/auth/routes/ProtectedRoute.tsx';
 import { Home } from "@/domains/staff/routes/home.tsx";
 import { addRoute } from "@/domains/staff/routes/add.tsx";
 import { updateRoute } from "@/domains/staff/routes/update.tsx";
@@ -17,7 +17,7 @@ function StaffLayout() {
 }
 
 export const routes = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => protectedRoute,
   path: "/staff",
   component: StaffLayout,
 });

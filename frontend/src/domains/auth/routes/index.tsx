@@ -7,6 +7,7 @@ import { adminRoute } from '@/domains/auth/routes/AdminRoute.tsx';
 import { RegisterPage } from '@/domains/auth/pages/RegisterPage.tsx';
 // import { ChangePasswordPage } from '@/domains/auth/pages/ChangePasswordPage.tsx';
 import { OPERATIONS } from '@/domains/auth/operations.ts';
+import { LoginPage } from '@/domains/auth/pages/Login.tsx';
 
 const authRoute = createRoute({
 	getParentRoute: () => rootRoute,
@@ -25,7 +26,7 @@ export const loginRoute = createRoute({
 		}
 	},
 	// component: LoginPage,
-	component: () => "Login",
+	component: () => <LoginPage/>,
 });
 
 export const resetPasswordRoute = createRoute({

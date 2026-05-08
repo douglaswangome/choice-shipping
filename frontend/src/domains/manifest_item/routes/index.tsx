@@ -1,6 +1,6 @@
 import { ManifestItemProvider } from '@/domains/manifest_item/context.tsx';
 import { createRoute, Outlet } from '@tanstack/react-router';
-import { rootRoute } from '@/router.tsx';
+import { protectedRoute } from '@/domains/auth/routes/ProtectedRoute.tsx';
 import { Home } from '@/domains/manifest_item/routes/home.tsx';
 import { viewRoute } from '@/domains/manifest_item/routes/view.tsx';
 import { ManifestProvider } from '@/domains/manifest/context.tsx';
@@ -24,7 +24,7 @@ function ManifestItemLayout() {
 }
 
 export const routes = createRoute({
-	getParentRoute: () => rootRoute,
+	getParentRoute: () => protectedRoute,
 	path: "/manifest_items",
 	component: ManifestItemLayout,
 })

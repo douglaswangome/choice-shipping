@@ -1,6 +1,6 @@
 import { DestPortProvider } from '@/domains/dest_port/context.tsx';
 import { createRoute, Outlet } from '@tanstack/react-router';
-import { rootRoute } from '@/router.tsx';
+import { protectedRoute } from '@/domains/auth/routes/ProtectedRoute.tsx';
 import { Home } from '@/domains/dest_port/routes/home.tsx';
 import { viewRoute } from '@/domains/dest_port/routes/view.tsx';
 
@@ -15,7 +15,7 @@ function DestPortLayout() {
 }
 
 export const routes = createRoute({
-	getParentRoute: () => rootRoute,
+	getParentRoute: () => protectedRoute,
 	path: "/dest_ports",
 	component: DestPortLayout,
 })
