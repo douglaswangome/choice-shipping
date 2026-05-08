@@ -2,7 +2,7 @@ import { createRoute } from '@tanstack/react-router';
 import { routes } from '@/domains/dest_port/routes/index.tsx';
 import { useGetDestPortByID } from '@/domains/dest_port/mutations.ts';
 import { DomainView } from '@/components/DomainView.tsx';
-import { ROTable } from '@/domains/dest_port/components/ROTable.tsx';
+import { ROCard } from '../components/ROCard.tsx';
 import { OPERATIONS } from '@/domains/dest_port/operations.ts';
 
 export const viewRoute = createRoute({
@@ -21,7 +21,7 @@ export function View() {
 			name={"Destination Port"}
 			isLoading={getDestPortByID.isLoading}
 			isError={getDestPortByID.isError}
-			renderTable={(destPort) => <ROTable destPort={destPort}/>}
+			renderTable={(destPort) => <ROCard destPort={destPort}/>}
 			onExport={(ids, filters) => OPERATIONS.download(ids, filters, "")}
 		/>
 	)

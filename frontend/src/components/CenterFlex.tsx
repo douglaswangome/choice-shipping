@@ -6,7 +6,7 @@ export function CenterFlex({children, ...props}: FlexProps) {
 			direction={"column"}
 			align={"center"}
 			justify={"center"}
-			h={"calc(100vh - var(--app-shell-header-height))"}
+			h={"100vh"}
 			{...props}
 		>
 			{children}

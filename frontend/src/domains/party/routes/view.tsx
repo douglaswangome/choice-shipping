@@ -2,7 +2,7 @@ import { createRoute } from '@tanstack/react-router';
 import { routes } from '@/domains/party/routes/index.tsx';
 import { useGetPartyByID } from '@/domains/party/mutations.ts';
 import { DomainView } from '@/components/DomainView.tsx';
-import { ROTable } from '@/domains/party/components/ROTable.tsx';
+import { ROCard } from '../components/ROCard.tsx';
 import { OPERATIONS } from '@/domains/party/operations.ts';
 
 export const viewRoute = createRoute({
@@ -21,7 +21,7 @@ export function View() {
 			name={"Party"}
 			isLoading={getPartyByID.isLoading}
 			isError={getPartyByID.isError}
-			renderTable={(party) => <ROTable party={party}/>}
+			renderTable={(party) => <ROCard party={party}/>}
 			onExport={(ids, filters) => OPERATIONS.download(ids, filters, "")}
 		/>
 	)
