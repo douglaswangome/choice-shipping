@@ -56,5 +56,18 @@ func SetupRoutes(application *app.Application) *chi.Mux {
 
 	router.Post("/sms/send", application.SmsHandler.HandleSendSMS)
 
+	router.Post("/auth/register", application.AuthHandler.HandleRegister)
+	router.Post("/auth/login", application.AuthHandler.HandleLogin)
+	router.Post("/auth/refresh", application.AuthHandler.HandleRefreshToken)
+	router.Post("/auth/reset-password", application.AuthHandler.HandleRequestPasswordReset)
+	router.Post("/auth/reset-password/verify", application.AuthHandler.HandleVerifyResetCode)
+
+	router.Group(func(r chi.Router) {
+		r.Use(application.AuthHandler.AuthMiddleware)
+		r.Post("/auth/logout", application.AuthHandler.HandleLogout)
+		r.Post("/auth/change-password", application.AuthHandler.HandleChangePassword)
+		r.Get("/auth/me", application.AuthHandler.HandleMe)
+	})
+
 	return router
 }

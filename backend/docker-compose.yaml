@@ -15,6 +15,24 @@ services:
       timeout: 5s
       retries: 5
 
+  test_db:
+    container_name: "choice_shipping_test_db"
+    image: postgres:16-alpine
+    volumes:
+      - postgres_test_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    env_file:
+      - .env.test
+    restart: always
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   postgres_data:
+    driver: local
+  postgres_test_data:
     driver: local
