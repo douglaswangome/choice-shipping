@@ -1,13 +1,15 @@
 package manifest
 
+import "github.com/shopspring/decimal"
+
 type Header struct {
-	Name     string  `json:"name"`
-	Groupage bool    `json:"groupage"`
-	Remarks  *string `json:"remarks"`
-	Date     string  `json:"date"`
-	CBM      float64 `json:"cbm"`
-	Weight   float64 `json:"weight"`
-	Amount   float64 `json:"amount"`
+	Name     string          `json:"name"`
+	Groupage bool            `json:"groupage"`
+	Remarks  *string         `json:"remarks"`
+	Date     string          `json:"date"`
+	CBM      decimal.Decimal `json:"cbm"`
+	Weight   decimal.Decimal `json:"weight"`
+	Amount   decimal.Decimal `json:"amount"`
 }
 
 type ExtractedParty struct {
@@ -32,13 +34,13 @@ type ExtractedManifestItem struct {
 	ShippingOrders  []string        `json:"shipping_orders"`
 	Shipper         ExtractedParty  `json:"shipper"`
 	Goods           []ExtractedGood `json:"goods"`
-	Quantity        float64         `json:"quantity"`
-	CBM             float64         `json:"cbm"`
-	Weight          float64         `json:"weight"`
+	Quantity        decimal.Decimal `json:"quantity"`
+	CBM             decimal.Decimal `json:"cbm"`
+	Weight          decimal.Decimal `json:"weight"`
 	Consignee       ExtractedParty  `json:"consignee"`
 	DestinationPort ExtractedPort   `json:"destination_port"`
-	Amount          float64         `json:"amount"`
-	Deposit         float64         `json:"deposit"`
+	Amount          decimal.Decimal `json:"amount"`
+	Deposit         decimal.Decimal `json:"deposit"`
 	NeedDelivery    bool            `json:"need_delivery"`
 	Remarks         *string         `json:"remarks"`
 }

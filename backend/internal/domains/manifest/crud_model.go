@@ -7,18 +7,19 @@ import (
 	"github.com/douglaswangome/choice_shipping/backend/internal/global"
 	"github.com/douglaswangome/choice_shipping/backend/internal/utils/query_params"
 	"github.com/google/uuid"
+	"github.com/shopspring/decimal"
 )
 
 // Manifest is the persisted manifest header record from the `manifests` table.
 type Manifest struct {
-	ID       uuid.UUID `json:"id"`
-	Name     string    `json:"name"`
-	Groupage bool      `json:"groupage"`
-	Remarks  *string   `json:"remarks"`
-	Date     string    `json:"date"` // YYYY-MM-DD
-	CBM      float64   `json:"cbm"`
-	Weight   float64   `json:"weight"`
-	Amount   float64   `json:"amount"`
+	ID       uuid.UUID       `json:"id"`
+	Name     string          `json:"name"`
+	Groupage bool            `json:"groupage"`
+	Remarks  *string         `json:"remarks"`
+	Date     string          `json:"date"` // YYYY-MM-DD
+	CBM      decimal.Decimal `json:"cbm"`
+	Weight   decimal.Decimal `json:"weight"`
+	Amount   decimal.Decimal `json:"amount"`
 }
 
 func (m *Manifest) ValidateManifest() error {
@@ -38,19 +39,23 @@ type CreateManifestRequest struct {
 }
 
 type Response struct {
-	ID       uuid.UUID `json:"id"`
-	Name     string    `json:"name"`
-	Groupage bool      `json:"groupage"`
-	Remarks  *string   `json:"remarks"`
-	Date     string    `json:"date"`
-	CBM      float64   `json:"cbm"`
-	Weight   float64   `json:"weight"`
-	Amount   float64   `json:"amount"`
+	ID       uuid.UUID       `json:"id"`
+	Name     string          `json:"name"`
+	Groupage bool            `json:"groupage"`
+	Remarks  *string         `json:"remarks"`
+	Date     string          `json:"date"`
+	CBM      decimal.Decimal `json:"cbm"`
+	Weight   decimal.Decimal `json:"weight"`
+	Amount   decimal.Decimal `json:"amount"`
 }
 
 type ReportRow struct {
-	Name string `json:"name"`
-	Date string `json:"date"`
+	Name     string          `json:"name"`
+	Date     string          `json:"date"`
+	Groupage bool            `json:"groupage"`
+	CBM      decimal.Decimal `json:"cbm"`
+	Weight   decimal.Decimal `json:"weight"`
+	Amount   decimal.Decimal `json:"amount"`
 }
 
 type Repository interface {

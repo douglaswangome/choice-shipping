@@ -244,8 +244,12 @@ func (h *Handler) buildManifestReportRows(manifests []*Manifest) []*ReportRow {
 	rows := make([]*ReportRow, 0, len(manifests))
 	for _, mf := range manifests {
 		rows = append(rows, &ReportRow{
-			Name: mf.Name,
-			Date: mf.Date,
+			Name:     mf.Name,
+			Date:     mf.Date,
+			CBM:      mf.CBM,
+			Weight:   mf.Weight,
+			Amount:   mf.Amount,
+			Groupage: mf.Groupage,
 		})
 	}
 	return rows

@@ -1,6 +1,8 @@
 package manifest
 
-func NewManifest(name string, groupage bool, remarks *string, date string, cbm, weight, amount float64) (*Manifest, error) {
+import "github.com/shopspring/decimal"
+
+func NewManifest(name string, groupage bool, remarks *string, date string, cbm, weight, amount decimal.Decimal) (*Manifest, error) {
 	m := &Manifest{
 		Name:     name,
 		Groupage: groupage,

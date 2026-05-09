@@ -21,11 +21,10 @@ import (
 )
 
 type Config struct {
-	Title       string
-	Subtitle    string
-	LogoPath    string
-	Address     []string
-	Orientation *orientation.Type
+	Title    string
+	Subtitle string
+	LogoPath string
+	Address  []string
 }
 
 var (
@@ -34,18 +33,13 @@ var (
 	nearBlack = &props.Color{Red: 30, Green: 30, Blue: 30}
 	midGray   = &props.Color{Red: 110, Green: 110, Blue: 110}
 	lightGray = &props.Color{Red: 170, Green: 170, Blue: 170}
-	stripeBg  = &props.Color{Red: 245, Green: 248, Blue: 255}
+	stripeBg  = &props.Color{Red: 255, Green: 245, Blue: 246}
 	headerBg  = brandRed
 )
 
 func NewReport(cfg Config) (core.Maroto, error) {
-	pageOrientation := orientation.Vertical
-	if cfg.Orientation != nil {
-		pageOrientation = *cfg.Orientation
-	}
-
 	pageConfig := config.NewBuilder().
-		WithOrientation(pageOrientation).
+		WithOrientation(orientation.Vertical).
 		WithPageSize(pagesize.A4).
 		WithLeftMargin(10).
 		WithRightMargin(10).

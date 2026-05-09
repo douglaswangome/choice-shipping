@@ -7,6 +7,7 @@ import {
 	Card,
 	Divider,
 	Group,
+	NumberFormatter,
 	ScrollArea,
 	Stack,
 	Table,
@@ -124,6 +125,30 @@ export function ManifestReview({ pages, doneEvent, onReset }: ManifestReviewProp
 								<Badge color={header.groupage ? 'blue' : 'gray'} variant="light">
 									{header.groupage ? 'Groupage' : 'Standard'}
 								</Badge>
+							</Stack>
+							<Stack gap={2}>
+								<Text size="xs" c="dimmed">CBM</Text>
+								<Text size="sm" fw={600}>{header.cbm}</Text>
+							</Stack>
+							<Stack gap={2}>
+								<Text size="xs" c="dimmed">Weight</Text>
+								<Text size="sm" fw={600}>
+									<NumberFormatter
+										value={header.weight}
+										thousandSeparator={","}
+										decimalScale={2}
+									/>
+								</Text>
+							</Stack>
+							<Stack gap={2}>
+								<Text size="xs" c="dimmed">Amount</Text>
+								<Text size="sm" fw={600}>
+									<NumberFormatter
+										value={header.amount}
+										thousandSeparator={","}
+										decimalScale={2}
+									/>
+								</Text>
 							</Stack>
 							{header.remarks && (
 								<Stack gap={2}>
@@ -299,6 +324,7 @@ export function ManifestReview({ pages, doneEvent, onReset }: ManifestReviewProp
 					color="blue"
 					loading={submitting}
 					onClick={handleSubmit}
+					// onClick={() => console.log({ header, allItems})}
 					leftSection={<CheckCircleIcon size={16} />}
 					disabled={allItems.length === 0}
 				>

@@ -37,35 +37,41 @@ export type Manifest = {
 	groupage: boolean;
 	remarks: string | null;
 	date: string; // YYYY-MM-DD
+	cbm: number;
+	weight: number;
+	amount: number;
 }
 
-export interface ManifestHeader {
+export type ManifestHeader = {
 	name: string;
 	groupage: boolean;
 	remarks: string | null;
 	date: string; // YYYY-MM-DD
+	cbm: number;
+	weight: number;
+	amount: number;
 }
 
-export interface ManifestPageData {
+export type ManifestPageData = {
 	page_number: number;
 	header: ManifestHeader | null; // null on continuation pages
 	items: ExtractedManifestItem[];
 }
 
-export interface SSEPageEvent {
+export type SSEPageEvent = {
 	type: 'page';
 	total_pages: number;
 	data: ManifestPageData;
 }
 
-export interface SSEErrorEvent {
+export type SSEErrorEvent = {
 	type: 'error';
 	page_number: number;
 	total_pages: number;
 	message: string;
 }
 
-export interface SSEDoneEvent {
+export type SSEDoneEvent = {
 	type: 'done';
 	total_pages: number;
 	processed_pages: number;

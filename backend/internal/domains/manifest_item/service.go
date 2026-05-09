@@ -1,6 +1,9 @@
 package manifest_item
 
-import "github.com/google/uuid"
+import (
+	"github.com/google/uuid"
+	"github.com/shopspring/decimal"
+)
 
 func NewManifestItem(
 	manifestID uuid.UUID,
@@ -8,13 +11,13 @@ func NewManifestItem(
 	marks string,
 	shippingOrders []string,
 	shipperID uuid.UUID,
-	quantity float64,
-	cbm float64,
-	weight float64,
+	quantity decimal.Decimal,
+	cbm decimal.Decimal,
+	weight decimal.Decimal,
 	consigneeID uuid.UUID,
 	destPortID uuid.UUID,
-	amount float64,
-	deposit float64,
+	amount decimal.Decimal,
+	deposit decimal.Decimal,
 	needDelivery bool,
 	remarks *string,
 ) (*ManifestItem, error) {

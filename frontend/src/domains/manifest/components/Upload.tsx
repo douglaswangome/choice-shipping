@@ -49,7 +49,7 @@ export function ManifestUpload(){
 	}
 
 	return (
-		<Stack>
+		<Stack mt={"xl"}>
 			<Stack gap={0}>
 				<Text size={"xl"} fw={600}>Upload Manifest</Text>
 				<Text size={"md"} color={"dimmed"}>Upload your manifest as a PDF file. The system will extract the necessary information to process your shipment.</Text>
