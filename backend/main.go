@@ -1,6 +1,7 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
 	"net/http"
 	"os"
@@ -22,12 +23,12 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	//defer func(Database *sql.DB) {
-	//	err := Database.Close()
-	//	if err != nil {
-	//		panic(err)
-	//	}
-	//}(application.Database)
+	defer func(Database *sql.DB) {
+		err := Database.Close()
+		if err != nil {
+			panic(err)
+		}
+	}(application.Database)
 
 	r := routes.SetupRoutes(application)
 	server := http.Server{

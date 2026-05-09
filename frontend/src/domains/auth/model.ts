@@ -28,17 +28,21 @@ export type RegisterResponse = {
 	generated_password: string;
 };
 
-export type ResetPasswordRequest = {
+export type ChangePasswordRequest = {
+	old_password: string;
+	new_password: string;
+};
+
+export type RequestPasswordResetRequest = {
 	phone: string;
 };
 
 export type VerifyResetCodeRequest = {
 	phone: string;
 	code: string;
-	new_password: string;
 };
 
-export type ChangePasswordRequest = {
-	old_password: string;
+export type ConfirmPasswordResetRequest = {
+	phone: string;
 	new_password: string;
 };

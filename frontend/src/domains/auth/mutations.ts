@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { toast } from 'sonner';
-import type { RegisterRequest } from '@/domains/auth/model.ts';
+import type { ConfirmPasswordResetRequest, RegisterRequest, VerifyResetCodeRequest } from '@/domains/auth/model.ts';
 import { OPERATIONS } from '@/domains/auth/operations.ts';
 
 export function useLogin() {
@@ -43,11 +43,35 @@ export function useRegister() {
 	});
 }
 
+export function useChangePassword() {
+	const router = useRouter();
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationKey: ['change-password'],
+		mutationFn: OPERATIONS.changePassword,
+		onSuccess: async () => {
+			toast.success('Password changed — please log in again');
+			await router.navigate({ to: '/auth/login' });
+			queryClient.clear();
+		},
+		onError: () => toast.error('Failed to change password'),
+	});
+}
+
 export function useRequestPasswordReset() {
+	const router = useRouter();
+
 	return useMutation({
 		mutationKey: ['request-password-reset'],
 		mutationFn: OPERATIONS.requestPasswordReset,
-		onSuccess: () => toast.success('Reset code sent to your phone'),
+		onSuccess: (_, variables) => {
+			toast.success('Reset code sent to your phone');
+			router.navigate({
+				to: '/auth/verify-reset-code',
+				search: { phone: variables.phone },
+			});
+		},
 		onError: () => toast.error('Failed to send reset code'),
 	});
 }
@@ -57,27 +81,28 @@ export function useVerifyResetCode() {
 
 	return useMutation({
 		mutationKey: ['verify-reset-code'],
-		mutationFn: OPERATIONS.verifyResetCode,
-		onSuccess: () => {
-			toast.success('Password reset — please log in');
-			router.navigate({ to: '/auth/login' });
+		mutationFn: (payload: VerifyResetCodeRequest) => OPERATIONS.verifyResetCode(payload),
+		onSuccess: (_, variables) => {
+			toast.success('Code verified — set your new password');
+			router.navigate({
+				to: '/auth/reset-password',
+				search: { phone: variables.phone },
+			});
 		},
 		onError: () => toast.error('Invalid or expired code'),
 	});
 }
 
-export function useChangePassword() {
+export function useResetPassword() {
 	const router = useRouter();
-	const queryClient = useQueryClient();
 
 	return useMutation({
-		mutationKey: ['change-password'],
-		mutationFn: OPERATIONS.changePassword,
+		mutationKey: ['reset-password'],
+		mutationFn: (payload: ConfirmPasswordResetRequest) => OPERATIONS.resetPassword(payload),
 		onSuccess: () => {
-			toast.success('Password changed — please log in again');
-			queryClient.clear();
+			toast.success('Password reset — please log in');
 			router.navigate({ to: '/auth/login' });
 		},
-		onError: () => toast.error('Failed to change password'),
+		onError: () => toast.error('Failed to reset password'),
 	});
 }

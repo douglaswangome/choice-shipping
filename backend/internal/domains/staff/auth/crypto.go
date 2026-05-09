@@ -11,7 +11,7 @@ import (
 
 const passwordChars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=[]{}|;:.<>?/~`"
 
-func generatePassword(length int) (string, error) {
+func GeneratePassword(length int) (string, error) {
 	result := make([]byte, length)
 	for i := range result {
 		n, err := rand.Int(rand.Reader, big.NewInt(int64(len(passwordChars))))
@@ -23,7 +23,7 @@ func generatePassword(length int) (string, error) {
 	return string(result), nil
 }
 
-func hashPassword(password string) (string, error) {
+func HashPassword(password string) (string, error) {
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
 		return "", err

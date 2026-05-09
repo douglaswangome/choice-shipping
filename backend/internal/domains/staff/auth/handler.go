@@ -64,16 +64,25 @@ func (h *Handler) HandleLogin(w http.ResponseWriter, r *http.Request) {
 
 	http.SetCookie(w, &http.Cookie{
 		Name:     cookieName,
+		Value:    result.AccessToken,
+		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteStrictMode,
+		Path:     "/",
+		MaxAge:   int(accessTokenDuration.Seconds()),
+	})
+
+	http.SetCookie(w, &http.Cookie{
+		Name:     cookieName,
 		Value:    rawRefresh,
 		HttpOnly: true,
 		Secure:   true,
 		SameSite: http.SameSiteStrictMode,
-		Path:     "/auth",
+		Path:     "/auth/refresh",
 		MaxAge:   int(refreshTokenDuration.Seconds()),
 	})
 
 	_ = utils.WriteJson(w, http.StatusOK, utils.Envelope{
-		"access_token":         result.AccessToken,
 		"must_change_password": result.MustChangePassword,
 	})
 }
@@ -115,12 +124,18 @@ func (h *Handler) HandleChangePassword(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.SetCookie(w, &http.Cookie{
-		Name:     cookieName,
+		Name:     "access_token",
 		Value:    "",
+		Path:     "/",
 		HttpOnly: true,
-		Secure:   true,
-		SameSite: http.SameSiteStrictMode,
-		Path:     "/auth",
+		MaxAge:   -1,
+	})
+
+	http.SetCookie(w, &http.Cookie{
+		Name:     "refresh_token",
+		Value:    "",
+		Path:     "/auth/refresh",
+		HttpOnly: true,
 		MaxAge:   -1,
 	})
 
@@ -140,11 +155,21 @@ func (h *Handler) HandleRefreshToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_ = utils.WriteJson(w, http.StatusOK, utils.Envelope{"access_token": newAccessToken})
+	http.SetCookie(w, &http.Cookie{
+		Name:     "access_token",
+		Value:    newAccessToken,
+		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteLaxMode,
+		Path:     "/",
+		MaxAge:   int(accessTokenDuration.Seconds()),
+	})
+
+	_ = utils.WriteJson(w, http.StatusOK, utils.Envelope{"message": "Sign in successful"})
 }
 
 func (h *Handler) HandleRequestPasswordReset(w http.ResponseWriter, r *http.Request) {
-	var req ResetPasswordRequest
+	var req RequestPasswordResetRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": "invalid request payload"})
 		return
@@ -155,9 +180,7 @@ func (h *Handler) HandleRequestPasswordReset(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	ip := r.RemoteAddr
-	// Always return 200 — don't leak whether phone exists
-	_ = h.Service.RequestPasswordReset(req, ip)
+	_ = h.Service.RequestPasswordReset(req.Phone, r.RemoteAddr)
 	_ = utils.WriteJson(w, http.StatusOK, utils.Envelope{"message": "if that phone is registered, a reset code has been sent"})
 }
 
@@ -168,13 +191,33 @@ func (h *Handler) HandleVerifyResetCode(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	if req.Phone == "" || req.Code == "" || req.NewPassword == "" {
-		_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": "phone, code, and new_password are required"})
+	if req.Phone == "" || req.Code == "" {
+		_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": "phone and code are required"})
 		return
 	}
 
-	ip := r.RemoteAddr
-	if err := h.Service.VerifyResetCode(req, ip); err != nil {
+	if err := h.Service.VerifyResetCode(req.Phone, req.Code, r.RemoteAddr); err != nil {
+		h.Logger.Println("Code verification failed:", err)
+		_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": err.Error()})
+		return
+	}
+
+	_ = utils.WriteJson(w, http.StatusOK, utils.Envelope{"message": "code verified — proceed to reset password"})
+}
+
+func (h *Handler) HandleResetPassword(w http.ResponseWriter, r *http.Request) {
+	var req ConfirmPasswordResetRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": "invalid request payload"})
+		return
+	}
+
+	if req.Phone == "" || req.NewPassword == "" {
+		_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": "phone and new_password are required"})
+		return
+	}
+
+	if err := h.Service.ResetPassword(req.Phone, req.NewPassword, r.RemoteAddr); err != nil {
 		h.Logger.Println("Password reset failed:", err)
 		_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": err.Error()})
 		return
@@ -214,13 +257,13 @@ func (h *Handler) HandleMe(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) AuthMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		bearer := r.Header.Get("Authorization")
-		if len(bearer) < 8 || bearer[:7] != "Bearer " {
-			_ = utils.WriteJson(w, http.StatusUnauthorized, utils.Envelope{"error": "missing token"})
+		cookie, err := r.Cookie("access_token")
+		if err != nil {
+			_ = utils.WriteJson(w, http.StatusUnauthorized, utils.Envelope{"error": "missing access token"})
 			return
 		}
 
-		rawToken := bearer[7:]
+		rawToken := cookie.Value
 		tokenHash := hashToken(rawToken)
 
 		blacklisted, _ := h.Service.Repo.IsTokenBlacklisted(tokenHash)
@@ -241,7 +284,10 @@ func (h *Handler) AuthMiddleware(next http.Handler) http.Handler {
 			return
 		}
 
-		if record.MustChangePassword && r.URL.Path != "/auth/change-password" {
+		isChangePasswordPath := r.URL.Path == "/auth/change-password"
+		isMePath := r.URL.Path == "/auth/me"
+
+		if record.MustChangePassword && !isChangePasswordPath && !isMePath {
 			_ = utils.WriteJson(w, http.StatusForbidden, utils.Envelope{"error": "password change required"})
 			return
 		}

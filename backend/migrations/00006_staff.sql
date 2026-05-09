@@ -107,6 +107,7 @@ CREATE TABLE IF NOT EXISTS staff_password_reset_codes (
 	code_hash TEXT NOT NULL, -- SHA-256 hash of the 6-digit code
 	expires_at TIMESTAMPTZ NOT NULL, -- short TTL e.g. 10 minutes
 	used_at TIMESTAMPTZ, -- null until redeemed
+	verified_at TIMESTAMPTZ, -- null until verified (can be separate from used_at to allow verification without immediate use)
 	created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 	);
 

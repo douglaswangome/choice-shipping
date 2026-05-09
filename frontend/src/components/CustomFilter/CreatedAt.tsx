@@ -1,6 +1,7 @@
 import { DatePickerInput } from '@mantine/dates';
 import { CalendarIcon } from '@phosphor-icons/react';
 import dayjs from 'dayjs';
+import { datePresets } from '@/shared/lib/datePresets.ts';
 
 type Props = {
   from: string | null;
@@ -25,16 +26,7 @@ export function CreatedAtFilter({ from, to, setCreatedAt }: Props) {
         await setCreatedAt(from, to);
       }}
       popoverProps={{ withinPortal: false, trapFocus: false, returnFocus: false }}
-      presets={[
-        { label: 'Today', value: [dayjs().format('YYYY-MM-DD'), dayjs().format('YYYY-MM-DD')] },
-        { label: 'Yesterday', value: [dayjs().subtract(1, 'day').format('YYYY-MM-DD'), dayjs().subtract(1, 'day').format('YYYY-MM-DD')] },
-        { label: 'This week', value: [dayjs().startOf('week').format('YYYY-MM-DD'), dayjs().endOf('week').format('YYYY-MM-DD')] },
-        { label: 'Last week', value: [dayjs().subtract(1, 'week').startOf('week').format('YYYY-MM-DD'), dayjs().subtract(1, 'week').endOf('week').format('YYYY-MM-DD')] },
-        { label: 'This month', value: [dayjs().startOf('month').format('YYYY-MM-DD'), dayjs().endOf('month').format('YYYY-MM-DD')] },
-        { label: 'Last month', value: [dayjs().subtract(1, 'month').startOf('month').format('YYYY-MM-DD'), dayjs().subtract(1, 'month').endOf('month').format('YYYY-MM-DD')] },
-        { label: 'This year', value: [dayjs().startOf('year').format('YYYY-MM-DD'), dayjs().endOf('year').format('YYYY-MM-DD')] },
-        { label: 'Last year', value: [dayjs().subtract(1, 'year').startOf('year').format('YYYY-MM-DD'), dayjs().subtract(1, 'year').endOf('year').format('YYYY-MM-DD')] },
-      ]}
+      presets={datePresets}
     />
   );
 }

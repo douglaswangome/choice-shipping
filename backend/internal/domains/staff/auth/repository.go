@@ -16,25 +16,7 @@ func NewPostgresAuthRepository(db *sql.DB) *PostgresAuthRepository {
 	return &PostgresAuthRepository{Database: db}
 }
 
-func (repo *PostgresAuthRepository) CreateStaff(tx *sql.Tx, name, phone string) (uuid.UUID, error) {
-	var id uuid.UUID
-	err := tx.QueryRow(`
-		INSERT INTO staff (name, phone)
-		VALUES ($1, $2)
-		RETURNING id
-	`, name, phone).Scan(&id)
-	return id, err
-}
-
-func (repo *PostgresAuthRepository) CreateAuth(tx *sql.Tx, staffID, roleID uuid.UUID, username, hashedPassword string) error {
-	_, err := tx.Exec(`
-		INSERT INTO auth (staff_id, role_id, username, password)
-		VALUES ($1, $2, $3, $4)
-	`, staffID, roleID, username, hashedPassword)
-	return err
-}
-
-func (repo *PostgresAuthRepository) GetAuthByUsernameOrPhone(login string) (*authRecord, error) {
+func (repo *PostgresAuthRepository) getAuthRecordByUsernameOrPhone(login string) (*authRecord, error) {
 	r := &authRecord{}
 	err := repo.Database.QueryRow(`
 		SELECT
@@ -54,7 +36,7 @@ func (repo *PostgresAuthRepository) GetAuthByUsernameOrPhone(login string) (*aut
 	return r, nil
 }
 
-func (repo *PostgresAuthRepository) GetAuthByID(id uuid.UUID) (*authRecord, error) {
+func (repo *PostgresAuthRepository) getAuthRecordByID(id uuid.UUID) (*authRecord, error) {
 	r := &authRecord{}
 	err := repo.Database.QueryRow(`
 		SELECT
@@ -64,6 +46,62 @@ func (repo *PostgresAuthRepository) GetAuthByID(id uuid.UUID) (*authRecord, erro
 		WHERE a.id = $1
 	`, id).Scan(
 		&r.ID, &r.StaffID, &r.RoleID, &r.Username, &r.Password,
+		&r.IsActive, &r.MustChangePassword,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return r, nil
+}
+
+func (repo *PostgresAuthRepository) CreateStaff(tx *sql.Tx, name, phone string) (uuid.UUID, error) {
+	var id uuid.UUID
+	err := tx.QueryRow(`
+		INSERT INTO staff (name, phone)
+		VALUES ($1, $2)
+		RETURNING id
+	`, name, phone).Scan(&id)
+	return id, err
+}
+
+func (repo *PostgresAuthRepository) CreateAuth(tx *sql.Tx, staffID, roleID uuid.UUID, username, hashedPassword string) error {
+	_, err := tx.Exec(`
+		INSERT INTO auth (staff_id, role_id, username, password)
+		VALUES ($1, $2, $3, $4)
+	`, staffID, roleID, username, hashedPassword)
+	return err
+}
+
+func (repo *PostgresAuthRepository) GetAuthByUsernameOrPhone(login string) (*Info, error) {
+	r := &Info{}
+	err := repo.Database.QueryRow(`
+		SELECT
+			a.id, a.staff_id, a.role_id, a.username,
+			a.is_active, a.must_change_password
+		FROM auth a
+		JOIN staff s ON s.id = a.staff_id
+		WHERE a.username = $1 OR s.phone = $1
+		LIMIT 1
+	`, login).Scan(
+		&r.ID, &r.StaffID, &r.RoleID, &r.Username,
+		&r.IsActive, &r.MustChangePassword,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return r, nil
+}
+
+func (repo *PostgresAuthRepository) GetAuthByID(id uuid.UUID) (*Info, error) {
+	r := &Info{}
+	err := repo.Database.QueryRow(`
+		SELECT
+			a.id, a.staff_id, a.role_id, a.username,
+			a.is_active, a.must_change_password
+		FROM auth a
+		WHERE a.id = $1
+	`, id).Scan(
+		&r.ID, &r.StaffID, &r.RoleID, &r.Username,
 		&r.IsActive, &r.MustChangePassword,
 	)
 	if err != nil {
@@ -152,56 +190,66 @@ func (repo *PostgresAuthRepository) RecordLoginHistory(authID *uuid.UUID, ip, ua
 }
 
 func (repo *PostgresAuthRepository) CreatePasswordResetCode(authID uuid.UUID, codeHash string, expiresAt time.Time) error {
-	query := `
-		INSERT INTO password_reset_codes (auth_id, code_hash, expires_at)
-		VALUES ($1, $2, $3)
-	`
 	return database.ExecWithRowsAffected(
 		repo.Database,
-		query,
-		authID,
-		codeHash,
-		expiresAt,
+		`INSERT INTO password_reset_codes (auth_id, code_hash, expires_at) VALUES ($1, $2, $3)`,
+		authID, codeHash, expiresAt,
 	)
 }
 
 func (repo *PostgresAuthRepository) GetValidResetCode(authID uuid.UUID) (*PasswordResetCode, error) {
-	query := `
-		SELECT id, auth_id, code_hash, expires_at, used_at, created_at
+	code := &PasswordResetCode{}
+	err := repo.Database.QueryRow(`
+		SELECT id, auth_id, code_hash, expires_at, verified_at, used_at, created_at
 		FROM password_reset_codes
 		WHERE auth_id = $1
 		  AND used_at IS NULL
 		  AND expires_at > NOW()
 		ORDER BY created_at DESC
 		LIMIT 1
-	`
-	row := repo.Database.QueryRow(query, authID)
-
-	code := &PasswordResetCode{}
-	err := row.Scan(
-		&code.ID,
-		&code.AuthID,
-		&code.CodeHash,
-		&code.ExpiresAt,
-		&code.UsedAt,
-		&code.CreatedAt,
+	`, authID).Scan(
+		&code.ID, &code.AuthID, &code.CodeHash,
+		&code.ExpiresAt, &code.VerifiedAt, &code.UsedAt, &code.CreatedAt,
 	)
 	if err != nil {
 		return nil, err
 	}
-
 	return code, nil
 }
 
-func (repo *PostgresAuthRepository) MarkResetCodeUsed(id uuid.UUID) error {
-	query := `
-		UPDATE password_reset_codes
-		SET used_at = NOW()
-		WHERE id = $1
-	`
+func (repo *PostgresAuthRepository) GetVerifiedResetCode(authID uuid.UUID) (*PasswordResetCode, error) {
+	code := &PasswordResetCode{}
+	err := repo.Database.QueryRow(`
+		SELECT id, auth_id, code_hash, expires_at, verified_at, used_at, created_at
+		FROM password_reset_codes
+		WHERE auth_id = $1
+		  AND used_at IS NULL
+		  AND verified_at IS NOT NULL
+		  AND expires_at > NOW()
+		ORDER BY created_at DESC
+		LIMIT 1
+	`, authID).Scan(
+		&code.ID, &code.AuthID, &code.CodeHash,
+		&code.ExpiresAt, &code.VerifiedAt, &code.UsedAt, &code.CreatedAt,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return code, nil
+}
+
+func (repo *PostgresAuthRepository) MarkResetCodeVerified(id uuid.UUID) error {
 	return database.ExecWithRowsAffected(
 		repo.Database,
-		query,
+		`UPDATE password_reset_codes SET verified_at = NOW() WHERE id = $1`,
+		id,
+	)
+}
+
+func (repo *PostgresAuthRepository) MarkResetCodeUsed(id uuid.UUID) error {
+	return database.ExecWithRowsAffected(
+		repo.Database,
+		`UPDATE password_reset_codes SET used_at = NOW() WHERE id = $1`,
 		id,
 	)
 }

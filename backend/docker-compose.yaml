@@ -7,10 +7,10 @@ services:
     ports:
       - "5432:5432"
     env_file:
-      - .env
+      - .env.development
     restart: always
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}" ]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -26,10 +26,33 @@ services:
       - .env.test
     restart: always
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}" ]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
       interval: 10s
       timeout: 5s
       retries: 5
+
+  api:
+    container_name: "choice_shipping_api"
+    build: .
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env.development
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: always
+
+  seed:
+    container_name: "choice_shipping_seed"
+    build: .
+    command: ["./seed"]       # override CMD to run seed instead of api
+    env_file:
+      - .env.development
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"             # run once and exit — never restart
 
 volumes:
   postgres_data:

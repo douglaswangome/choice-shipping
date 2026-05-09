@@ -67,81 +67,9 @@ export function Layout() {
               component={Link}
               to={item.path}
             >
-
+              {item.label}
             </Button>
           ))}
-          <Button
-            variant={"subtle"}
-            justify={"left"}
-            leftSection={<DotsSixVerticalIcon size={16} />}
-            component={Link}
-            to={"/manifests"}
-          >
-            Manifests
-          </Button>
-          <Button
-            variant={"subtle"}
-            justify={"left"}
-            leftSection={<DotsSixVerticalIcon size={16} />}
-            component={Link}
-            to={"/manifest_items"}
-          >
-            Manifest Items
-          </Button>
-          <Button
-            variant={"subtle"}
-            justify={"left"}
-            leftSection={<DotsSixVerticalIcon size={16} />}
-            component={Link}
-            to={"/delivery_notes"}
-          >
-            Delivery Notes
-          </Button>
-          <Button
-            variant={"subtle"}
-            justify={"left"}
-            leftSection={<DotsSixVerticalIcon size={16} />}
-            component={Link}
-            to={"/goods_descriptions"}
-          >
-            Goods Descriptions
-          </Button>
-          <Button
-            variant={"subtle"}
-            justify={"left"}
-            leftSection={<DotsSixVerticalIcon size={16} />}
-            component={Link}
-            to={"/parties"}
-          >
-            Parties
-          </Button>
-          <Button
-            variant={"subtle"}
-            justify={"left"}
-            leftSection={<DotsSixVerticalIcon size={16} />}
-            component={Link}
-            to={"/dest_ports"}
-          >
-            Destination Ports
-          </Button>
-          <Button
-            variant={"subtle"}
-            justify={"left"}
-            leftSection={<DotsSixVerticalIcon size={16} />}
-            component={Link}
-            to={"/staff"}
-          >
-            Staff
-          </Button>
-          <Button
-            variant={"subtle"}
-            justify={"left"}
-            leftSection={<DotsSixVerticalIcon size={16} />}
-            component={Link}
-            to={"/roles"}
-          >
-            Roles
-          </Button>
           <Divider/>
           <Group>
             <Switch

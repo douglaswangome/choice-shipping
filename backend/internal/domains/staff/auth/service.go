@@ -15,33 +15,33 @@ import (
 const (
 	accessTokenDuration  = 15 * time.Minute
 	refreshTokenDuration = 3.5 * 24 * time.Hour
-
-	resetCodeTTL    = 10 * time.Minute
-	resetCodeLength = 6
+	resetCodeTTL         = 10 * time.Minute
+	resetCodeLength      = 6
 )
 
 type Service struct {
 	DB               *sql.DB
 	Repo             Repository
+	store            *PostgresAuthRepository
 	MessagingService *sms.MessagingService
-	SMSUrl           string
 }
 
-func NewAuthService(db *sql.DB, repo Repository, smsService *sms.MessagingService) *Service {
+func NewAuthService(db *sql.DB, repo *PostgresAuthRepository, smsService *sms.MessagingService) *Service {
 	return &Service{
 		DB:               db,
 		Repo:             repo,
+		store:            repo,
 		MessagingService: smsService,
 	}
 }
 
 func (s *Service) Register(req RegisterRequest) (*RegisterResponse, error) {
-	plainPassword, err := generatePassword(12)
+	plainPassword, err := GeneratePassword(12)
 	if err != nil {
 		return nil, fmt.Errorf("generating password: %w", err)
 	}
 
-	hashedPassword, err := hashPassword(plainPassword)
+	hashedPassword, err := HashPassword(plainPassword)
 	if err != nil {
 		return nil, fmt.Errorf("hashing password: %w", err)
 	}
@@ -77,7 +77,7 @@ func (s *Service) Register(req RegisterRequest) (*RegisterResponse, error) {
 }
 
 func (s *Service) Login(req LoginRequest, ip, ua string) (*LoginResponse, string, error) {
-	record, err := s.Repo.GetAuthByUsernameOrPhone(req.Login)
+	record, err := s.store.getAuthRecordByUsernameOrPhone(req.Login)
 	if err != nil {
 		s.Repo.RecordLoginHistory(nil, ip, ua, false, "invalid username or phone")
 		return nil, "", errors.New("invalid credentials")
@@ -123,29 +123,19 @@ func (s *Service) Login(req LoginRequest, ip, ua string) (*LoginResponse, string
 }
 
 func (s *Service) Logout(authID uuid.UUID) error {
-	tx, err := s.DB.Begin()
-	if err != nil {
-		return err
-	}
-	defer func() {
-		if err != nil {
-			_ = tx.Rollback()
+	return withTransaction(s.DB, func(tx *sql.Tx) error {
+		if err := s.Repo.BlacklistAllTokens(tx, authID, "logout"); err != nil {
+			return fmt.Errorf("blacklisting tokens: %w", err)
 		}
-	}()
-
-	if err = s.Repo.BlacklistAllTokens(tx, authID, "logout"); err != nil {
-		return fmt.Errorf("blacklisting tokens: %w", err)
-	}
-
-	if err = s.Repo.DeleteAllTokens(tx, authID); err != nil {
-		return fmt.Errorf("deleting tokens: %w", err)
-	}
-
-	return tx.Commit()
+		if err := s.Repo.DeleteAllTokens(tx, authID); err != nil {
+			return fmt.Errorf("deleting tokens: %w", err)
+		}
+		return nil
+	})
 }
 
 func (s *Service) ChangePassword(authID uuid.UUID, req ChangePasswordRequest) error {
-	record, err := s.Repo.GetAuthByID(authID)
+	record, err := s.store.getAuthRecordByID(authID)
 	if err != nil {
 		return errors.New("auth not found")
 	}
@@ -154,34 +144,20 @@ func (s *Service) ChangePassword(authID uuid.UUID, req ChangePasswordRequest) er
 		return errors.New("current password is incorrect")
 	}
 
-	hashed, err := hashPassword(req.NewPassword)
+	hashed, err := HashPassword(req.NewPassword)
 	if err != nil {
 		return err
 	}
 
-	tx, err := s.DB.Begin()
-	if err != nil {
-		return err
-	}
-	defer func() {
-		if err != nil {
-			_ = tx.Rollback()
+	return withTransaction(s.DB, func(tx *sql.Tx) error {
+		if err := s.Repo.UpdatePassword(tx, authID, hashed); err != nil {
+			return err
 		}
-	}()
-
-	if err = s.Repo.UpdatePassword(tx, authID, hashed); err != nil {
-		return err
-	}
-
-	if err = s.Repo.BlacklistAllTokens(tx, authID, "password_change"); err != nil {
-		return err
-	}
-
-	if err = s.Repo.DeleteAllTokens(tx, authID); err != nil {
-		return err
-	}
-
-	return tx.Commit()
+		if err := s.Repo.BlacklistAllTokens(tx, authID, "password_change"); err != nil {
+			return err
+		}
+		return s.Repo.DeleteAllTokens(tx, authID)
+	})
 }
 
 func (s *Service) RefreshToken(rawRefresh, ip, ua string) (string, error) {
@@ -216,8 +192,8 @@ func (s *Service) RefreshToken(rawRefresh, ip, ua string) (string, error) {
 	return rawAccess, nil
 }
 
-func (s *Service) RequestPasswordReset(req ResetPasswordRequest, ip string) error {
-	auth, err := s.Repo.GetAuthByUsernameOrPhone(req.Phone)
+func (s *Service) RequestPasswordReset(phone, ip string) error {
+	auth, err := s.store.getAuthRecordByUsernameOrPhone(phone)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil
@@ -226,7 +202,7 @@ func (s *Service) RequestPasswordReset(req ResetPasswordRequest, ip string) erro
 	}
 
 	if !auth.IsActive {
-		return errors.New("account is inactive")
+		return nil
 	}
 
 	code, codeHash, err := generateResetCode()
@@ -234,15 +210,16 @@ func (s *Service) RequestPasswordReset(req ResetPasswordRequest, ip string) erro
 		return fmt.Errorf("failed to generate code: %w", err)
 	}
 
-	expiresAt := time.Now().Add(resetCodeTTL)
-	if err := s.Repo.CreatePasswordResetCode(auth.ID, codeHash, expiresAt); err != nil {
+	if err := s.Repo.CreatePasswordResetCode(auth.ID, codeHash, time.Now().Add(resetCodeTTL)); err != nil {
 		return fmt.Errorf("failed to store reset code: %w", err)
 	}
 
-	// Send via SMS
-	message := fmt.Sprintf("Your Choice Shipping password reset code is: %s. Valid for 10 minutes. Do not share this code.", code)
+	message := fmt.Sprintf(
+		"Your Choice Shipping password reset code is: %s. Valid for 10 minutes. Do not share this code.",
+		code,
+	)
 	if err := s.MessagingService.SendMessage(nil, []sms.SMS{{
-		Phone:   req.Phone,
+		Phone:   phone,
 		Message: message,
 	}}); err != nil {
 		return fmt.Errorf("failed to send reset code: %w", err)
@@ -252,8 +229,8 @@ func (s *Service) RequestPasswordReset(req ResetPasswordRequest, ip string) erro
 	return nil
 }
 
-func (s *Service) VerifyResetCode(req VerifyResetCodeRequest, ip string) error {
-	auth, err := s.Repo.GetAuthByUsernameOrPhone(req.Phone)
+func (s *Service) VerifyResetCode(phone, code, ip string) error {
+	auth, err := s.store.getAuthRecordByUsernameOrPhone(phone)
 	if err != nil {
 		return errors.New("invalid request")
 	}
@@ -266,21 +243,38 @@ func (s *Service) VerifyResetCode(req VerifyResetCodeRequest, ip string) error {
 		return fmt.Errorf("failed to fetch reset code: %w", err)
 	}
 
-	if time.Now().After(resetCode.ExpiresAt) {
-		return errors.New("reset code has expired")
-	}
-
 	if resetCode.UsedAt != nil {
 		return errors.New("reset code has already been used")
 	}
 
-	submittedHash := hashCode(req.Code)
-	if submittedHash != resetCode.CodeHash {
+	if hashCode(code) != resetCode.CodeHash {
 		s.Repo.RecordLoginHistory(&auth.ID, ip, "", false, "invalid reset code submitted")
 		return errors.New("invalid reset code")
 	}
 
-	hashedPassword, err := hashPassword(req.NewPassword)
+	if err := s.Repo.MarkResetCodeVerified(resetCode.ID); err != nil {
+		return fmt.Errorf("failed to mark code as verified: %w", err)
+	}
+
+	s.Repo.RecordLoginHistory(&auth.ID, ip, "", true, "reset code verified")
+	return nil
+}
+
+func (s *Service) ResetPassword(phone, newPassword, ip string) error {
+	auth, err := s.store.getAuthRecordByUsernameOrPhone(phone)
+	if err != nil {
+		return errors.New("invalid request")
+	}
+
+	resetCode, err := s.Repo.GetVerifiedResetCode(auth.ID)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return errors.New("no verified reset code found — verify your code first")
+		}
+		return fmt.Errorf("failed to fetch reset code: %w", err)
+	}
+
+	hashedPassword, err := HashPassword(newPassword)
 	if err != nil {
 		return fmt.Errorf("failed to hash password: %w", err)
 	}
@@ -292,7 +286,6 @@ func (s *Service) VerifyResetCode(req VerifyResetCodeRequest, ip string) error {
 		if err := s.Repo.MarkResetCodeUsed(resetCode.ID); err != nil {
 			return err
 		}
-		// Blacklist all active tokens — force re-login everywhere
 		return s.Repo.BlacklistAllTokens(tx, auth.ID, "password reset")
 	})
 	if err != nil {
@@ -304,11 +297,10 @@ func (s *Service) VerifyResetCode(req VerifyResetCodeRequest, ip string) error {
 }
 
 func generateResetCode() (plain, hashed string, err error) {
-	b := make([]byte, resetCodeLength)
+	b := make([]byte, 3)
 	if _, err = rand.Read(b); err != nil {
 		return
 	}
-	// 6-digit numeric code
 	code := fmt.Sprintf("%06d", int(b[0])<<16|int(b[1])<<8|int(b[2]))
 	code = code[:resetCodeLength]
 	return code, hashCode(code), nil

@@ -5,7 +5,7 @@ import {
 } from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
 import { queryClient } from "@/shared/lib/queryClient.ts";
-import { Title } from "@mantine/core";
+import { DashboardPage } from '@/domains/dashboard/page/Dashboard.tsx';
 import { protectedRoute } from "@/domains/auth/routes/ProtectedRoute.tsx";
 import { adminRoute } from "@/domains/auth/routes/AdminRoute.tsx";
 import {
@@ -34,14 +34,15 @@ export const rootRoute = createRootRouteWithContext<{
 });
 
 const indexRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => protectedRoute,
   path: "/",
-  component: () => <Title>Dashboard</Title>,
+  component: DashboardPage,
 });
 
 const adminTree = adminRoute.addChildren([registerRoute]);
 
 const protectedDomainTree = protectedRoute.addChildren([
+  indexRoute,
   changePasswordRoute,
   partyRouteTree,
   destPortRouteTree,
@@ -55,7 +56,6 @@ const protectedDomainTree = protectedRoute.addChildren([
 ]);
 
 const routeTree = rootRoute.addChildren([
-  indexRoute,
   publicAuthRouteTree,
   protectedDomainTree,
 ]);

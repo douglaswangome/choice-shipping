@@ -7,6 +7,27 @@ import (
 	"github.com/google/uuid"
 )
 
+type authRecord struct {
+	ID                 uuid.UUID
+	StaffID            uuid.UUID
+	RoleID             uuid.UUID
+	Username           string
+	Password           string
+	IsActive           bool
+	MustChangePassword bool
+	Permissions        []string
+}
+
+type Info struct {
+	ID                 uuid.UUID
+	StaffID            uuid.UUID
+	RoleID             uuid.UUID
+	Username           string
+	IsActive           bool
+	MustChangePassword bool
+	Permissions        []string
+}
+
 type Auth struct {
 	ID                 uuid.UUID  `json:"id"`
 	StaffID            string     `json:"staff_id"`
@@ -20,15 +41,14 @@ type Auth struct {
 	UpdatedAt          time.Time  `json:"updated_at"`
 }
 
-type authRecord struct {
-	ID                 uuid.UUID
-	StaffID            uuid.UUID
-	RoleID             uuid.UUID
-	Username           string
-	Password           string
-	IsActive           bool
-	MustChangePassword bool
-	Permissions        []string
+type PasswordResetCode struct {
+	ID         uuid.UUID  `json:"id"`
+	AuthID     uuid.UUID  `json:"auth_id"`
+	CodeHash   string     `json:"-"`
+	ExpiresAt  time.Time  `json:"expires_at"`
+	VerifiedAt *time.Time `json:"verified_at"`
+	UsedAt     *time.Time `json:"used_at"`
+	CreatedAt  time.Time  `json:"created_at"`
 }
 
 type RegisterRequest struct {
@@ -41,7 +61,7 @@ type RegisterRequest struct {
 type RegisterResponse struct {
 	StaffID           uuid.UUID `json:"staff_id"`
 	Username          string    `json:"username"`
-	GeneratedPassword string    `json:"generated_password"` // shown once
+	GeneratedPassword string    `json:"generated_password"`
 }
 
 type LoginRequest struct {
@@ -59,31 +79,25 @@ type ChangePasswordRequest struct {
 	NewPassword string `json:"new_password"`
 }
 
-type ResetPasswordRequest struct {
+type RequestPasswordResetRequest struct {
 	Phone string `json:"phone"`
 }
 
 type VerifyResetCodeRequest struct {
-	Phone       string `json:"phone"`
-	Code        string `json:"code"`
-	NewPassword string `json:"new_password"`
+	Phone string `json:"phone"`
+	Code  string `json:"code"`
 }
 
-type PasswordResetCode struct {
-	ID        uuid.UUID  `json:"id"`
-	AuthID    uuid.UUID  `json:"auth_id"`
-	Code      string     `json:"-"`
-	CodeHash  string     `json:"-"`
-	ExpiresAt time.Time  `json:"expires_at"`
-	UsedAt    *time.Time `json:"used_at"`
-	CreatedAt time.Time  `json:"created_at"`
+type ConfirmPasswordResetRequest struct {
+	Phone       string `json:"phone"`
+	NewPassword string `json:"new_password"`
 }
 
 type Repository interface {
 	CreateStaff(tx *sql.Tx, name, phone string) (uuid.UUID, error)
 	CreateAuth(tx *sql.Tx, staffID, roleID uuid.UUID, username, hashedPassword string) error
-	GetAuthByUsernameOrPhone(login string) (*authRecord, error)
-	GetAuthByID(id uuid.UUID) (*authRecord, error)
+	GetAuthByID(id uuid.UUID) (*Info, error)
+	GetAuthByUsernameOrPhone(login string) (*Info, error)
 	UpdatePassword(tx *sql.Tx, authID uuid.UUID, hashedPassword string) error
 	UpdateLastLogin(authID uuid.UUID, ip string) error
 	StoreTokens(authID uuid.UUID, accessHash, refreshHash, ip, ua string, accessExpiry, refreshExpiry time.Time) error
@@ -94,5 +108,7 @@ type Repository interface {
 	RecordLoginHistory(authID *uuid.UUID, ip, ua string, success bool, reason string)
 	CreatePasswordResetCode(authID uuid.UUID, codeHash string, expiresAt time.Time) error
 	GetValidResetCode(authID uuid.UUID) (*PasswordResetCode, error)
+	GetVerifiedResetCode(authID uuid.UUID) (*PasswordResetCode, error)
+	MarkResetCodeVerified(id uuid.UUID) error
 	MarkResetCodeUsed(id uuid.UUID) error
 }

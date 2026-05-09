@@ -14,14 +14,13 @@ func SetupRoutes(application *app.Application) *chi.Mux {
 		AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-CSRF-Token"},
 		ExposedHeaders:   []string{"Link"},
-		AllowCredentials: false,
+		AllowCredentials: true,
 		MaxAge:           300,
 	}))
 
 	router.Get("/health", application.HealthCheck)
 
 	router.Post("/manifests/stream", application.ManifestHandler.HandleManifestStream)
-
 	router.Post("/manifests", application.ManifestHandler.HandleCreateManifest)
 	router.Get("/manifests/{id}", application.ManifestHandler.HandleGetManifestByID)
 	router.Get("/manifests", application.ManifestHandler.HandleListManifests)
@@ -78,6 +77,7 @@ func SetupRoutes(application *app.Application) *chi.Mux {
 	router.Post("/auth/refresh", application.AuthHandler.HandleRefreshToken)
 	router.Post("/auth/reset-password", application.AuthHandler.HandleRequestPasswordReset)
 	router.Post("/auth/reset-password/verify", application.AuthHandler.HandleVerifyResetCode)
+	router.Post("/auth/reset-password/confirm", application.AuthHandler.HandleResetPassword)
 
 	router.Group(func(r chi.Router) {
 		r.Use(application.AuthHandler.AuthMiddleware)

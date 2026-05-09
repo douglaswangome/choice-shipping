@@ -10,7 +10,7 @@ lerna-debug.log*
 # Env files
 .env*
 frontend/.env*
-backend/.env
+backend/.env.development
 
 # Node
 frontend/node_modules

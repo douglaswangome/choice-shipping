@@ -35,7 +35,10 @@ export function RoleProvider({ children, filters }: CustomContextProps) {
   const rolesMap = useMemo(() => {
     return allRoles.reduce(
       (acc, curr) => {
-        acc[curr.id] = curr.name;
+        acc[curr.id] = {
+          name: curr.name,
+          permissions: curr.permissions,
+        };
         return acc;
       },
       {} as Record<string, any>,

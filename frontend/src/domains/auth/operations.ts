@@ -1,12 +1,13 @@
 import type {
 	ChangePasswordRequest,
+	ConfirmPasswordResetRequest,
 	LoginRequest,
 	LoginResponse,
 	MeResponse,
 	RegisterRequest,
 	RegisterResponse,
-	ResetPasswordRequest,
-	VerifyResetCodeRequest
+	RequestPasswordResetRequest,
+	VerifyResetCodeRequest,
 } from '@/domains/auth/model.ts';
 import { api } from '@/shared/lib/api.ts';
 
@@ -30,7 +31,11 @@ export const OPERATIONS = {
 		return res.data.staff;
 	},
 
-	requestPasswordReset: async (payload: ResetPasswordRequest): Promise<void> => {
+	changePassword: async (payload: ChangePasswordRequest): Promise<void> => {
+		await api.post('/auth/change-password', payload);
+	},
+
+	requestPasswordReset: async (payload: RequestPasswordResetRequest): Promise<void> => {
 		await api.post('/auth/reset-password', payload);
 	},
 
@@ -38,7 +43,7 @@ export const OPERATIONS = {
 		await api.post('/auth/reset-password/verify', payload);
 	},
 
-	changePassword: async (payload: ChangePasswordRequest): Promise<void> => {
-		await api.post('/auth/change-password', payload);
+	resetPassword: async (payload: ConfirmPasswordResetRequest): Promise<void> => {
+		await api.post('/auth/reset-password/confirm', payload);
 	},
 };

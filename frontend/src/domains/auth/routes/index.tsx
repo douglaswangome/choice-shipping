@@ -2,12 +2,17 @@ import { createRoute, redirect } from '@tanstack/react-router';
 import { rootRoute } from '@/router.tsx';
 import { protectedRoute } from '@/domains/auth/routes/ProtectedRoute.tsx';
 import { adminRoute } from '@/domains/auth/routes/AdminRoute.tsx';
-// import { LoginPage } from '@/domains/auth/pages/LoginPage.tsx';
-// import { ResetPasswordPage } from '@/domains/auth/pages/ResetPasswordPage.tsx';
-import { RegisterPage } from '@/domains/auth/pages/RegisterPage.tsx';
-// import { ChangePasswordPage } from '@/domains/auth/pages/ChangePasswordPage.tsx';
 import { OPERATIONS } from '@/domains/auth/operations.ts';
 import { LoginPage } from '@/domains/auth/pages/Login.tsx';
+import { ChangePasswordPage } from '@/domains/auth/pages/ChangePassword.tsx';
+import { RegisterPage } from '@/domains/auth/pages/Register.tsx';
+import { ResetPasswordPage } from '@/domains/auth/pages/ResetPassword.tsx';
+import { VerifyResetCodePage } from '@/domains/auth/pages/VerifyResetCode.tsx';
+import { ForgotPasswordPage } from '@/domains/auth/pages/ForgotPassword.tsx';
+
+type AuthSearchParams = {
+	phone: string;
+};
 
 const authRoute = createRoute({
 	getParentRoute: () => rootRoute,
@@ -25,22 +30,37 @@ export const loginRoute = createRoute({
 			if ((e as any)?.isRedirect) throw e;
 		}
 	},
-	// component: LoginPage,
-	component: () => <LoginPage/>,
+	component: LoginPage,
+});
+
+export const forgotPasswordRoute = createRoute({
+	getParentRoute: () => authRoute,
+	path: '/forgot-password',
+	component: ForgotPasswordPage,
+});
+
+export const verifyResetCodeRoute = createRoute({
+	getParentRoute: () => authRoute,
+	path: '/verify-reset-code',
+	validateSearch: (search: Record<string, unknown>): AuthSearchParams => ({
+		phone: (search.phone as string) || '',
+	}),
+	component: VerifyResetCodePage,
 });
 
 export const resetPasswordRoute = createRoute({
 	getParentRoute: () => authRoute,
 	path: '/reset-password',
-	// component: ResetPasswordPage,
-	component: () => "Reset Password",
+	validateSearch: (search: Record<string, unknown>): AuthSearchParams => ({
+		phone: (search.phone as string) || '',
+	}),
+	component: ResetPasswordPage,
 });
 
 export const changePasswordRoute = createRoute({
 	getParentRoute: () => protectedRoute,
 	path: '/auth/change-password',
-	// component: ChangePasswordPage,
-	component: () => "Change Password",
+	component: ChangePasswordPage,
 });
 
 export const registerRoute = createRoute({
@@ -49,8 +69,9 @@ export const registerRoute = createRoute({
 	component: RegisterPage,
 });
 
-// Only export the public tree — it has its own clean parent (rootRoute → authRoute)
 export const publicAuthRouteTree = authRoute.addChildren([
 	loginRoute,
+	forgotPasswordRoute,
+	verifyResetCodeRoute,
 	resetPasswordRoute,
 ]);

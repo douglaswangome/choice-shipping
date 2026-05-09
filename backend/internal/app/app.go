@@ -53,10 +53,10 @@ func NewApplication() (*Application, error) {
 		env = "development"
 	}
 
-	if err := godotenv.Load(".env"); err != nil {
-		logger.Printf("Error loading .env file: %s\n", err)
+	envFile := fmt.Sprintf(".env.%s", env)
+	if err := godotenv.Load(envFile, ".env"); err != nil {
+		logger.Printf("Note: No %s or .env file found, using system variables\n", envFile)
 	}
-
 	aiService, err := manifest.NewAIService()
 	if err != nil {
 		return nil, fmt.Errorf("error initializing AI service: %s", err)

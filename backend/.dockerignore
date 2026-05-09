@@ -1,0 +1,11 @@
+# Don't include seeds in production image
+cmd/seed/
+
+# Don't include env files — inject via docker secrets or env vars
+.env*
+
+# Don't include dev artifacts
+tmp/
+*.out
+.idea/
+.vscode/

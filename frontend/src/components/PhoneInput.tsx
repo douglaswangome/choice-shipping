@@ -211,7 +211,7 @@ export function PhoneInput({
 			onAccept={(val: string, maskRef: any) => {
 				const rawValue = maskRef.rawInputValue;
 
-				// Detect if user starts typing a +
+				// Detect if user starts typing a '+'
 				if (rawValue.startsWith('+')) {
 					setIsSearchingCountry(true);
 
