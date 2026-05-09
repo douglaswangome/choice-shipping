@@ -11,7 +11,6 @@ import { CenterFlex } from '@/components/CenterFlex.tsx';
 import { isNotEmpty, useForm } from '@mantine/form';
 import type { LoginRequest } from '@/domains/auth/model.ts';
 import { useLogin } from '@/domains/auth/mutations.ts';
-import { validatePassword } from '@/shared/lib/validatePassword.ts';
 import { useState } from 'react';
 import { PhoneInput } from '@/components/PhoneInput.tsx';
 import { Link } from '@tanstack/react-router';
@@ -28,7 +27,7 @@ export function LoginPage() {
 		},
 		validate: {
 			login: isNotEmpty('Login is required'),
-			password: (value) => validatePassword(value),
+			password: isNotEmpty('Password is required'),
 		},
 		onSubmitPreventDefault: 'always',
 	});

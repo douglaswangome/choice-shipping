@@ -4,7 +4,7 @@ import "github.com/douglaswangome/choice_shipping/backend/internal/report"
 
 func GeneratePartiesReport(subtitle string, parties []*ReportRow) ([]byte, error) {
 	m, err := report.NewReport(
-		report.ReportConfig{
+		report.Config{
 			Title:    "Parties Report",
 			Subtitle: subtitle,
 			LogoPath: "assets/logo.png",

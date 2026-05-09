@@ -4,15 +4,16 @@ import dayjs from 'dayjs';
 import { datePresets } from '@/shared/lib/datePresets.ts';
 
 type Props = {
+  label?: string | null;
   from: string | null;
   to: string | null;
   setCreatedAt: (from: string | null, to: string | null) => Promise<void>;
 };
 
-export function CreatedAtFilter({ from, to, setCreatedAt }: Props) {
+export function CreatedAtFilter({ label = "Created At", from, to, setCreatedAt }: Props) {
   return (
     <DatePickerInput
-      label={"Created At"}
+      label={label}
       clearable
       type={"range"}
       allowSingleDateInRange

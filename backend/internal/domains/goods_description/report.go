@@ -8,7 +8,7 @@ import (
 
 func GenerateGoodsDescriptionsReport(subtitle string, goodsDescriptions []*ReportRow) ([]byte, error) {
 	m, err := report.NewReport(
-		report.ReportConfig{
+		report.Config{
 			Title:    "Goods Descriptions Report",
 			Subtitle: subtitle,
 			LogoPath: "assets/logo.png",

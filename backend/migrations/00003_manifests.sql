@@ -9,6 +9,9 @@ CREATE TABLE IF NOT EXISTS manifests (
 	groupage BOOLEAN NOT NULL DEFAULT TRUE,
 	remarks TEXT,
 	date DATE NOT NULL, -- Date of the manifest YYYY-MM-DD
+	cbm NUMERIC(10, 4) NOT NULL, -- Total cubic meters for the manifest
+	weight NUMERIC(10, 2) NOT NULL, -- Total weight in kilograms
+	amount NUMERIC(12, 2) NOT NULL, -- Total amount in Ksh
 	created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 	updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

@@ -16,13 +16,15 @@ import {
   MoonStarsIcon,
   SunIcon,
 } from "@phosphor-icons/react";
-import { Link, Outlet } from "@tanstack/react-router";
+import { Link, Outlet, useLocation } from "@tanstack/react-router";
 
 export function Layout() {
   const { setColorScheme } = useMantineColorScheme();
   const computedColorScheme = useComputedColorScheme("light", {
     getInitialValueInEffect: true,
   });
+  const location = useLocation();
+  const isAuthChangePassword = location.pathname === "/auth/change-password";
 
   const items = [
     { label: 'Dashboard', path: '/'},
@@ -39,13 +41,13 @@ export function Layout() {
   return (
     <AppShell
       layout="alt"
-      navbar={{ width: 300, breakpoint: "sm" }}
-      styles={{
-        header: {
-          right: 0,
-          width: "calc(100vw - var(--app-shell-navbar-width)",
-          borderBottom: 0,
-        },
+      navbar={{
+        width: 300,
+        breakpoint: "sm",
+        collapsed: {
+          desktop: isAuthChangePassword,
+          mobile: isAuthChangePassword,
+        }
       }}
       px={"lg"}
     >

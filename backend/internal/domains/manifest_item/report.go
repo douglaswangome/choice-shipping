@@ -4,7 +4,7 @@ import "github.com/douglaswangome/choice_shipping/backend/internal/report"
 
 func GenerateManifestItemsReport(subtitle string, manifestItems []*ReportRow) ([]byte, error) {
 	m, err := report.NewReport(
-		report.ReportConfig{
+		report.Config{
 			Title:    "Manifest Items Report",
 			Subtitle: subtitle,
 			LogoPath: "assets/logo.png",

@@ -1,31 +1,56 @@
 import { api } from '@/shared/lib/api.ts';
 import type { Manifest } from '@/domains/manifest/model.ts';
 import type { DeliveryNoteResponse } from '@/domains/delivery_note/model.ts';
+import type { Party } from '@/domains/party/model.ts';
 import type { PaginatedResponse } from '@/shared/lib/paginatedResponse.ts';
+import dayjs from 'dayjs';
 
 export type DateRange = {
-  from: string; // YYYY-MM-DD
-  to: string;   // YYYY-MM-DD
+	from: string | null; // YYYY-MM-DD
+	to: string | null;   // YYYY-MM-DD
 };
 
-export async function fetchManifestStats(range: DateRange): Promise<PaginatedResponse<Manifest>> {
-  const response = await api.get<{ manifests: PaginatedResponse<Manifest> }>('/manifests', {
-    params: {
-      created_at: `${range.from},${range.to}`,
-      page: 1,
-      size: 9999,
-    },
-  });
-  return response.data.manifests;
+const defaultFrom = `${dayjs().startOf('month').format('YYYY-MM-DD')}`;
+const defaultTo = `${dayjs().endOf('month').format('YYYY-MM-DD')}`
+
+export async function fetchManifestStats({
+	from = defaultFrom,
+	to = defaultTo
+}: DateRange): Promise<PaginatedResponse<Manifest>> {
+	const response = await api.get<{ manifests: PaginatedResponse<Manifest> }>('/manifests', {
+		params: {
+			created_at: `${from},${to}`,
+			page: 1,
+			size: 9999,
+		},
+	});
+	return response.data.manifests;
 }
 
-export async function fetchDeliveryNoteStats(range: DateRange): Promise<PaginatedResponse<DeliveryNoteResponse>> {
-  const response = await api.get<{ delivery_notes: PaginatedResponse<DeliveryNoteResponse> }>('/delivery_notes', {
-    params: {
-      created_at: `${range.from},${range.to}`,
-      page: 1,
-      size: 9999,
-    },
-  });
-  return response.data.delivery_notes;
+export async function fetchDeliveryNoteStats({
+	from = defaultFrom,
+	to = defaultTo
+}: DateRange): Promise<PaginatedResponse<DeliveryNoteResponse>> {
+	const response = await api.get<{ delivery_notes: PaginatedResponse<DeliveryNoteResponse> }>('/delivery_notes', {
+		params: {
+			created_at: `${from},${to}`,
+			page: 1,
+			size: 9999,
+		},
+	});
+	return response.data.delivery_notes;
+}
+
+export async function fetchPartyStats({
+	from = defaultFrom,
+	to = defaultTo
+}: DateRange): Promise<PaginatedResponse<Party>> {
+	const response = await api.get<{ parties: PaginatedResponse<Party> }>('/parties', {
+		params: {
+			created_at: `${from},${to}`,
+			page: 1,
+			size: 9999,
+		},
+	});
+	return response.data.parties;
 }

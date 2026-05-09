@@ -4,7 +4,7 @@ import "github.com/douglaswangome/choice_shipping/backend/internal/report"
 
 func GenerateRolesReport(subtitle string, roles []*ReportRow) ([]byte, error) {
 	m, err := report.NewReport(
-		report.ReportConfig{
+		report.Config{
 			Title:    "Roles Report",
 			Subtitle: subtitle,
 			LogoPath: "assets/logo.png",

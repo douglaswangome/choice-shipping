@@ -1,11 +1,14 @@
 package manifest
 
-func NewManifest(name string, groupage bool, remarks *string, date string) (*Manifest, error) {
+func NewManifest(name string, groupage bool, remarks *string, date string, cbm, weight, amount float64) (*Manifest, error) {
 	m := &Manifest{
 		Name:     name,
 		Groupage: groupage,
 		Remarks:  remarks,
 		Date:     date,
+		CBM:      cbm,
+		Weight:   weight,
+		Amount:   amount,
 	}
 
 	err := m.ValidateManifest()

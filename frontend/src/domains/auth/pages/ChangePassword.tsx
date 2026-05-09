@@ -1,5 +1,5 @@
 import { useChangePassword } from '@/domains/auth/mutations.ts';
-import { useForm } from '@mantine/form';
+import { isNotEmpty, useForm } from '@mantine/form';
 import { validatePassword } from '@/shared/lib/validatePassword.ts';
 import { CenterFlex } from '@/components/CenterFlex.tsx';
 import { Button, Paper, PasswordInput, Text, Title } from '@mantine/core';
@@ -14,7 +14,7 @@ export function ChangePasswordPage() {
 			confirm_password: '',
 		},
 		validate: {
-			old_password: (value) => validatePassword(value),
+			old_password: isNotEmpty('Current password is required'),
 			new_password: (value) => validatePassword(value),
 			confirm_password: (value, values) => {
 				const error = validatePassword(value);

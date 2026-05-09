@@ -24,6 +24,9 @@ func toManifestResponse(manifest *Manifest) *Response {
 		Groupage: manifest.Groupage,
 		Remarks:  manifest.Remarks,
 		Date:     manifest.Date,
+		CBM:      manifest.CBM,
+		Weight:   manifest.Weight,
+		Amount:   manifest.Amount,
 	}
 }
 
@@ -41,6 +44,9 @@ func (h *Handler) HandleCreateManifest(w http.ResponseWriter, req *http.Request)
 		createRequest.Header.Groupage,
 		createRequest.Header.Remarks,
 		createRequest.Header.Date,
+		createRequest.Header.CBM,
+		createRequest.Header.Weight,
+		createRequest.Header.Amount,
 	)
 	if err != nil {
 		h.Logger.Println("Error creating manifest:", err)

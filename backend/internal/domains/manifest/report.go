@@ -1,23 +1,29 @@
 package manifest
 
-import "github.com/douglaswangome/choice_shipping/backend/internal/report"
+import (
+	"github.com/douglaswangome/choice_shipping/backend/internal/report"
+	"github.com/johnfercher/maroto/v2/pkg/consts/orientation"
+)
 
 func GenerateManifestsReport(subtitle string, manifests []*ReportRow) ([]byte, error) {
+	horizontal := orientation.Horizontal
+
 	m, err := report.NewReport(
-		report.ReportConfig{
-			Title:    "Manifests Report",
-			Subtitle: subtitle,
-			LogoPath: "assets/logo.png",
-			Address:  []string{"123 Main St", "Nairobi, Kenya"},
+		report.Config{
+			Title:       "Manifests Report",
+			Subtitle:    subtitle,
+			LogoPath:    "assets/logo.png",
+			Address:     []string{"123 Main St", "Nairobi, Kenya"},
+			Orientation: &horizontal,
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
 
-	colSizes := []int{6, 6}
+	colSizes := []int{2, 2, 1, 1, 2, 1, 4}
 
-	m.AddRows(report.TableHeader(colSizes, []string{"Name", "Date"}))
+	m.AddRows(report.TableHeader(colSizes, []string{"Name", "Date", "CBM", "Weight", "Amount", "Groupage", "Remarks"}))
 
 	for i, mf := range manifests {
 		m.AddRows(report.TableRow(colSizes, []string{mf.Name, mf.Date}, i%2 == 1))

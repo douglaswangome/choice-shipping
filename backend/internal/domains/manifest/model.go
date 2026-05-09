@@ -5,6 +5,9 @@ type Header struct {
 	Groupage bool    `json:"groupage"`
 	Remarks  *string `json:"remarks"`
 	Date     string  `json:"date"`
+	CBM      float64 `json:"cbm"`
+	Weight   float64 `json:"weight"`
+	Amount   float64 `json:"amount"`
 }
 
 type ExtractedParty struct {

@@ -14,11 +14,17 @@ type DeliveryNote struct {
 	ManifestItemID uuid.UUID  `json:"manifest_item_id"`
 	Name           string     `json:"name"`
 	DeliveredBy    string     `json:"delivered_by"`
-	DeliveredByID  *uuid.UUID `json:"delivered_by_id"`
+	DeliveredByID  *uuid.UUID `json:"delivered_by_id"` // set if our staff delivered
+	CollectedByID  *uuid.UUID `json:"collected_by_id"` // set if consignee collected — must be a party
 	DeliveredAt    time.Time  `json:"delivered_at"`
 	Notes          *string    `json:"notes"`
 	CreatedAt      time.Time  `json:"created_at"`
 	UpdatedAt      time.Time  `json:"updated_at"`
+}
+
+// IsCollection returns true if the consignee collected rather than us delivering
+func (d *DeliveryNote) IsCollection() bool {
+	return d.CollectedByID != nil
 }
 
 type DeliveryNoteItem struct {
@@ -43,7 +49,8 @@ type CreateDeliveryNoteItemRequest struct {
 type CreateDeliveryNoteRequest struct {
 	ManifestItemID uuid.UUID                       `json:"manifest_item_id"`
 	DeliveredBy    string                          `json:"delivered_by"`
-	DeliveredByID  *uuid.UUID                      `json:"delivered_by_id"`
+	DeliveredByID  *uuid.UUID                      `json:"delivered_by_id"` // nil if collection
+	CollectedByID  *uuid.UUID                      `json:"collected_by_id"` // nil if delivery — must be consignee party
 	DeliveredAt    time.Time                       `json:"delivered_at"`
 	Notes          *string                         `json:"notes"`
 	Items          []CreateDeliveryNoteItemRequest `json:"items"`
@@ -55,6 +62,8 @@ type Response struct {
 	Name           string             `json:"name"`
 	DeliveredBy    string             `json:"delivered_by"`
 	DeliveredByID  *uuid.UUID         `json:"delivered_by_id"`
+	CollectedByID  *uuid.UUID         `json:"collected_by_id"`
+	IsCollection   bool               `json:"is_collection"`
 	DeliveredAt    time.Time          `json:"delivered_at"`
 	Notes          *string            `json:"notes"`
 	Items          []DeliveryNoteItem `json:"items"`
@@ -64,10 +73,11 @@ type Response struct {
 
 type ReportRow struct {
 	Name             string          `json:"name"`
-	DeliveredBy      string          `json:"delivered_by"`
-	DeliveredByPhone string          `json:"delivered_by_phone"`
+	IsCollection     bool            `json:"is_collection"`
 	ConsigneeName    string          `json:"consignee_name"`
 	ConsigneePhone   string          `json:"consignee_phone"`
+	DeliveredBy      string          `json:"delivered_by"`
+	DeliveredByPhone string          `json:"delivered_by_phone"`
 	DeliveredAt      time.Time       `json:"delivered_at"`
 	Notes            *string         `json:"notes"`
 	Items            []ItemReportRow `json:"items"`

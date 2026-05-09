@@ -4,7 +4,7 @@ import "github.com/douglaswangome/choice_shipping/backend/internal/report"
 
 func GenerateStaffReport(subtitle string, staff []*ReportRow) ([]byte, error) {
 	m, err := report.NewReport(
-		report.ReportConfig{
+		report.Config{
 			Title:    "Staff Report",
 			Subtitle: subtitle,
 			LogoPath: "assets/logo.png",

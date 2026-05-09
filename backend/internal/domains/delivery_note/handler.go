@@ -33,6 +33,8 @@ func toDeliveryNoteResponse(note *DeliveryNote, items []DeliveryNoteItem) *Respo
 		Name:           note.Name,
 		DeliveredBy:    note.DeliveredBy,
 		DeliveredByID:  note.DeliveredByID,
+		CollectedByID:  note.CollectedByID,
+		IsCollection:   note.IsCollection(),
 		DeliveredAt:    note.DeliveredAt,
 		Notes:          note.Notes,
 		Items:          items,

@@ -68,7 +68,7 @@ export function Home() {
 		setShipperID,
 		setConsigneeID,
 		setDeliveryStatus,
-		setMessagingStatus,
+		setMessageStatus,
 	} = useTable<typeof routes, ManifestItem>({
 		route: routes,
 		data: response,
@@ -195,7 +195,7 @@ export function Home() {
 							nothingFoundMessage={"No delivery statuses found"}
 							options={MESSAGING_STATUSES}
 							value={selected.message_status}
-							onChange={setMessagingStatus}
+							onChange={setMessageStatus}
 						/>
 						<CreatedAtFilter from={from} to={to} setCreatedAt={setCreatedAt}/>
 					</>

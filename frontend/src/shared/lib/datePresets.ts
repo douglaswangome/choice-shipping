@@ -1,5 +1,8 @@
 import dayjs from 'dayjs';
 import type { DatePickerPreset } from '@mantine/dates';
+import quarterOfYear from 'dayjs/plugin/quarterOfYear';
+
+dayjs.extend(quarterOfYear);
 
 export const datePresets: DatePickerPreset<"range">[] = [
 	{ label: 'Today', value: [dayjs().format('YYYY-MM-DD'), dayjs().format('YYYY-MM-DD')] },
@@ -22,6 +25,22 @@ export const datePresets: DatePickerPreset<"range">[] = [
 	{
 		label: 'Last month',
 		value: [dayjs().subtract(1, 'month').startOf('month').format('YYYY-MM-DD'), dayjs().subtract(1, 'month').endOf('month').format('YYYY-MM-DD')]
+	},
+	{
+		label: 'Q1 (Jan - Mar)',
+		value: [dayjs().quarter(1).startOf('quarter').format('YYYY-MM-DD'), dayjs().quarter(1).endOf('quarter').format('YYYY-MM-DD')]
+	},
+	{
+		label: 'Q2 (Apr - Jun)',
+		value: [dayjs().quarter(2).startOf('quarter').format('YYYY-MM-DD'), dayjs().quarter(2).endOf('quarter').format('YYYY-MM-DD')]
+	},
+	{
+		label: 'Q3 (Jul - Sep)',
+		value: [dayjs().quarter(3).startOf('quarter').format('YYYY-MM-DD'), dayjs().quarter(3).endOf('quarter').format('YYYY-MM-DD')]
+	},
+	{
+		label: 'Q4 (Oct - Dec)',
+		value: [dayjs().quarter(4).startOf('quarter').format('YYYY-MM-DD'), dayjs().quarter(4).endOf('quarter').format('YYYY-MM-DD')]
 	},
 	{
 		label: 'This year',

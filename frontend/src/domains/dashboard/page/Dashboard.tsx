@@ -1,8 +1,6 @@
 import {
-	ActionIcon,
 	Badge,
 	Box,
-	Button,
 	Card,
 	Divider,
 	Group,
@@ -14,27 +12,27 @@ import {
 	Text,
 	ThemeIcon,
 	Title,
-	Tooltip,
 	useMantineTheme,
 } from '@mantine/core';
-import { DatePickerInput } from '@mantine/dates';
 import { BarChart, DonutChart } from '@mantine/charts';
 import {
-	ArrowCounterClockwiseIcon,
-	CalendarIcon,
 	ChartBarIcon,
 	FileTextIcon,
 	PackageIcon,
 	TruckIcon,
+	UsersIcon,
+	ArrowUpRightIcon,
+	ArrowDownLeftIcon,
 } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { type ReactNode, useMemo } from 'react';
-import { fetchDeliveryNoteStats, fetchManifestStats } from '@/domains/dashboard/operations.ts';
+import { fetchDeliveryNoteStats, fetchManifestStats, fetchPartyStats } from '@/domains/dashboard/operations.ts';
 import type { Manifest } from '@/domains/manifest/model.ts';
 import type { DeliveryNoteResponse } from '@/domains/delivery_note/model.ts';
-import { datePresets } from '@/shared/lib/datePresets.ts';
-import { useDashboardRange } from '@/domains/dashboard/hooks/use-dashboard-range.tsx';
+import { useTableState } from '@/hooks/use-table-state.ts';
+import { route } from '@/domains/dashboard/routes';
+import { CreatedAtFilter } from '@/components/CustomFilter/CreatedAt.tsx';
 
 // ─── Build chart data ──────────────────────────────────────────────────────────
 function buildBarData(
@@ -44,11 +42,8 @@ function buildBarData(
 	to: string,
 ) {
 	const diffDays = dayjs(to).diff(dayjs(from), 'day') + 1;
-
-	const bucket = (date: string) => {
-		if (diffDays <= 31) return dayjs(date).format('DD MMM');
-		return dayjs(date).format('MMM YYYY');
-	};
+	const fmt = diffDays <= 31 ? 'DD MMM' : 'MMM YYYY';
+	const bucket = (date: string) => dayjs(date).format(fmt);
 
 	const map: Record<string, { date: string; Manifests: number; 'Delivery Notes': number }> = {};
 
@@ -64,9 +59,7 @@ function buildBarData(
 	}
 
 	return Object.values(map).sort((a, b) =>
-		dayjs(a.date, diffDays <= 31 ? 'DD MMM' : 'MMM YYYY').isAfter(
-			dayjs(b.date, diffDays <= 31 ? 'DD MMM' : 'MMM YYYY'),
-		) ? 1 : -1,
+		dayjs(a.date, fmt).isAfter(dayjs(b.date, fmt)) ? 1 : -1,
 	);
 }
 
@@ -108,38 +101,62 @@ function StatCard({ label, value, icon, color, loading, sub }: StatCardProps) {
 // ─── Main Dashboard ─────────────────────────────────────────────────────────────
 export function DashboardPage() {
 	const theme = useMantineTheme();
-	const { range, activePreset, pickerValue, applyPreset, applyCustom, reset, rangeLabel } = useDashboardRange();
+	const { state, setCreatedAt } = useTableState(route);
 
-	// ── Queries ──────────────────────────────────────────────────────────────────
+	const [from, to] = useMemo<[string, string]>(() => {
+		if (typeof state.created_at === 'string' && state.created_at.includes(',')) {
+			const [f, t] = state.created_at.split(',');
+			if (f && t) return [f, t];
+		}
+		return [
+			dayjs().startOf('month').format('YYYY-MM-DD'),
+			dayjs().endOf('month').format('YYYY-MM-DD'),
+		];
+	}, [state.created_at]);
+
+	const rangeLabel = `${dayjs(from).format('DD MMM YYYY')} → ${dayjs(to).format('DD MMM YYYY')}`;
+
+	// ── Queries ───────────────────────────────────────────────────────────────
 	const manifestQuery = useQuery({
-		queryKey: ['dashboard-manifests', range],
-		queryFn: () => fetchManifestStats(range),
+		queryKey: ['dashboard-manifests', { from, to }],
+		queryFn: () => fetchManifestStats({ from, to }),
 		staleTime: 1000 * 60 * 2,
 	});
 
 	const deliveryQuery = useQuery({
-		queryKey: ['dashboard-delivery-notes', range],
-		queryFn: () => fetchDeliveryNoteStats(range),
+		queryKey: ['dashboard-delivery-notes', { from, to }],
+		queryFn: () => fetchDeliveryNoteStats({ from, to }),
 		staleTime: 1000 * 60 * 2,
 	});
 
-	const isLoading = manifestQuery.isLoading || deliveryQuery.isLoading;
+	const partyQuery = useQuery({
+		queryKey: ['dashboard-parties', { from, to }],
+		queryFn: () => fetchPartyStats({ from, to }),
+		staleTime: 1000 * 60 * 2,
+	});
 
-	// ── Derived stats ─────────────────────────────────────────────────────────────
+	const isLoading = manifestQuery.isLoading || deliveryQuery.isLoading || partyQuery.isLoading;
+
+	// ── Derived stats ─────────────────────────────────────────────────────────
 	const manifests     = manifestQuery.data?.content ?? [];
 	const deliveryNotes = deliveryQuery.data?.content ?? [];
+	const parties       = partyQuery.data?.content    ?? [];
 
 	const totalManifests     = manifestQuery.data?.total.items ?? 0;
 	const totalDeliveryNotes = deliveryQuery.data?.total.items ?? 0;
+	const totalParties       = partyQuery.data?.total.items    ?? 0;
 
 	const delivered   = totalDeliveryNotes;
 	const remaining   = Math.max(0, totalManifests - delivered);
 	const deliveryPct = totalManifests > 0 ? Math.round((delivered / totalManifests) * 100) : 0;
 
-	// ── Chart data ────────────────────────────────────────────────────────────────
+	const newShippers   = parties.filter((p) => p.is_shipper).length;
+	const newConsignees = parties.filter((p) => p.is_consignee).length;
+
+	// ── Chart data ────────────────────────────────────────────────────────────
 	const barData = useMemo(
-		() => buildBarData(manifests, deliveryNotes, range.from, range.to),
-		[manifests, deliveryNotes, range],
+		() => buildBarData(manifests, deliveryNotes, from, to),
+		[manifests, deliveryNotes, from, to],
 	);
 
 	const donutData = [
@@ -158,47 +175,12 @@ export function DashboardPage() {
 					</Text>
 				</Stack>
 
-				<Group align="flex-end" wrap="wrap" gap="xs">
-					{/* Preset buttons */}
-					<Group gap={4} wrap="wrap">
-						{datePresets.map((p) => (
-							<Button
-								key={p.label as string}
-								size="xs"
-								radius="xl"
-								variant={activePreset === p.label ? 'filled' : 'light'}
-								color="pink"
-								onClick={() => applyPreset(p)}
-							>
-								{p.label}
-							</Button>
-						))}
-					</Group>
-
-					{/* Custom date picker */}
-					<DatePickerInput
-						type="range"
-						allowSingleDateInRange
-						clearable
-						size="xs"
-						radius="xl"
-						leftSection={<CalendarIcon size={14} />}
-						placeholder="Custom range"
-						valueFormat="DD MMM YYYY"
-						value={pickerValue}
-						onChange={(val) => applyCustom(val as [Date | null, Date | null])}
-						popoverProps={{ withinPortal: true }}
-						presets={datePresets}
-						w={240}
-					/>
-
-					{/* Reset */}
-					<Tooltip label="Reset to this month">
-						<ActionIcon variant="light" color="pink" radius="xl" onClick={reset}>
-							<ArrowCounterClockwiseIcon size={16} />
-						</ActionIcon>
-					</Tooltip>
-				</Group>
+				<CreatedAtFilter
+					label="Filter by date range"
+					from={from}
+					to={to}
+					setCreatedAt={setCreatedAt}
+				/>
 			</Group>
 
 			<Divider />
@@ -239,7 +221,35 @@ export function DashboardPage() {
 				/>
 			</SimpleGrid>
 
-			{/* ── Charts row ──────────────────────────────────────────────────────── */}
+			{/* ── Parties Summary ──────────────────────────────────────────────────── */}
+			<SimpleGrid cols={{ base: 1, md: 3 }} spacing="md">
+				<StatCard
+					label="New Parties"
+					value={totalParties}
+					icon={<UsersIcon size={24} />}
+					color="indigo"
+					loading={isLoading}
+					sub="added in period"
+				/>
+				<StatCard
+					label="New Shippers"
+					value={newShippers}
+					icon={<ArrowUpRightIcon size={24} />}
+					color="cyan"
+					loading={isLoading}
+					sub="added in period"
+				/>
+				<StatCard
+					label="New Consignees"
+					value={newConsignees}
+					icon={<ArrowDownLeftIcon size={24} />}
+					color="grape"
+					loading={isLoading}
+					sub="added in period"
+				/>
+			</SimpleGrid>
+
+			{/* ── Charts row ───────────────────────────────────────────────────────── */}
 			<SimpleGrid cols={{ base: 1, md: 3 }} spacing="md" style={{ alignItems: 'stretch' }}>
 				{/* Bar chart */}
 				<Paper withBorder radius="md" p="lg" style={{ gridColumn: 'span 2' }}>
@@ -249,8 +259,8 @@ export function DashboardPage() {
 							<Text size="xs" c="dimmed">Manifests and delivery notes per date bucket</Text>
 						</Stack>
 						<Group gap={8}>
-							<Badge color="pink"   variant="dot" size="sm">Manifests</Badge>
-							<Badge color="violet" variant="dot" size="sm">Delivery Notes</Badge>
+							<Badge color="pink"   size="sm">Manifests</Badge>
+							<Badge color="violet" size="sm">Delivery Notes</Badge>
 						</Group>
 					</Group>
 					{isLoading ? (

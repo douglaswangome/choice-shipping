@@ -4,7 +4,7 @@ import "github.com/douglaswangome/choice_shipping/backend/internal/report"
 
 func GenerateDestPortsReport(subtitle string, destPorts []*ReportRow) ([]byte, error) {
 	m, err := report.NewReport(
-		report.ReportConfig{
+		report.Config{
 			Title:    "Destination Ports Report",
 			Subtitle: subtitle,
 			LogoPath: "assets/logo.png",

@@ -20,14 +20,20 @@ func NewPostgresDeliveryNoteRepository(db *sql.DB) *PostgresDeliveryNoteReposito
 func (repo *PostgresDeliveryNoteRepository) CreateDeliveryNote(ctx context.Context, note *DeliveryNote, items []DeliveryNoteItem) (*DeliveryNote, []DeliveryNoteItem, error) {
 	err := database.WithTransaction(repo.Database, func(tx *sql.Tx) error {
 		query := `
-			INSERT INTO delivery_notes (manifest_item_id, delivered_by, delivered_by_id, delivered_at, notes)
-			VALUES ($1, $2, $3, $4, $5)
-			RETURNING id, name, manifest_item_id, delivered_by, delivered_by_id, delivered_at, notes, created_at, updated_at
+			INSERT INTO delivery_notes (
+				manifest_item_id, delivered_by, delivered_by_id,
+				collected_by_id, delivered_at, notes
+			)
+			VALUES ($1, $2, $3, $4, $5, $6)
+			RETURNING id, name, manifest_item_id, delivered_by,
+			          delivered_by_id, collected_by_id,
+			          delivered_at, notes, created_at, updated_at
 		`
 		err := tx.QueryRowContext(ctx, query,
 			note.ManifestItemID,
 			note.DeliveredBy,
 			note.DeliveredByID,
+			note.CollectedByID,
 			note.DeliveredAt,
 			note.Notes,
 		).Scan(
@@ -36,6 +42,7 @@ func (repo *PostgresDeliveryNoteRepository) CreateDeliveryNote(ctx context.Conte
 			&note.ManifestItemID,
 			&note.DeliveredBy,
 			&note.DeliveredByID,
+			&note.CollectedByID,
 			&note.DeliveredAt,
 			&note.Notes,
 			&note.CreatedAt,
@@ -78,7 +85,9 @@ func (repo *PostgresDeliveryNoteRepository) CreateDeliveryNote(ctx context.Conte
 func (repo *PostgresDeliveryNoteRepository) GetDeliveryNoteByID(ctx context.Context, id uuid.UUID) (*DeliveryNote, []DeliveryNoteItem, error) {
 	note := &DeliveryNote{}
 	query := `
-		SELECT id, name, manifest_item_id, delivered_by, delivered_by_id, delivered_at, notes, created_at, updated_at
+		SELECT id, name, manifest_item_id, delivered_by,
+		       delivered_by_id, collected_by_id,
+		       delivered_at, notes, created_at, updated_at
 		FROM delivery_notes
 		WHERE id = $1
 	`
@@ -88,6 +97,7 @@ func (repo *PostgresDeliveryNoteRepository) GetDeliveryNoteByID(ctx context.Cont
 		&note.ManifestItemID,
 		&note.DeliveredBy,
 		&note.DeliveredByID,
+		&note.CollectedByID,
 		&note.DeliveredAt,
 		&note.Notes,
 		&note.CreatedAt,
@@ -111,7 +121,12 @@ func (repo *PostgresDeliveryNoteRepository) GetDeliveryNoteByID(ctx context.Cont
 	var items []DeliveryNoteItem
 	for rows.Next() {
 		var item DeliveryNoteItem
-		if err := rows.Scan(&item.ID, &item.DeliveryNoteID, &item.GoodsDescriptionID, &item.QuantityDelivered); err != nil {
+		if err := rows.Scan(
+			&item.ID,
+			&item.DeliveryNoteID,
+			&item.GoodsDescriptionID,
+			&item.QuantityDelivered,
+		); err != nil {
 			return nil, nil, err
 		}
 		items = append(items, item)
@@ -131,7 +146,9 @@ func (repo *PostgresDeliveryNoteRepository) ListDeliveryNotes(query query_params
 	}
 	b := query_params.NewQueryBuilder(
 		"delivery_notes dn JOIN manifest_items mi ON mi.id = dn.manifest_item_id",
-		"dn.id, dn.name, dn.manifest_item_id, dn.delivered_by, dn.delivered_by_id, dn.delivered_at, dn.notes, dn.created_at, dn.updated_at",
+		`dn.id, dn.name, dn.manifest_item_id, dn.delivered_by,
+		 dn.delivered_by_id, dn.collected_by_id,
+		 dn.delivered_at, dn.notes, dn.created_at, dn.updated_at`,
 		query,
 		allowed,
 		"dn.delivered_at DESC",
@@ -168,6 +185,7 @@ func scanDeliveryNotes(rows *sql.Rows) (*DeliveryNote, error) {
 		&note.ManifestItemID,
 		&note.DeliveredBy,
 		&note.DeliveredByID,
+		&note.CollectedByID,
 		&note.DeliveredAt,
 		&note.Notes,
 		&note.CreatedAt,

@@ -1,11 +1,6 @@
-import {
-  createRootRouteWithContext,
-  createRoute,
-  createRouter, Outlet,
-} from "@tanstack/react-router";
+import { createRootRouteWithContext, createRouter, Outlet } from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
 import { queryClient } from "@/shared/lib/queryClient.ts";
-import { DashboardPage } from '@/domains/dashboard/page/Dashboard.tsx';
 import { protectedRoute } from "@/domains/auth/routes/ProtectedRoute.tsx";
 import { adminRoute } from "@/domains/auth/routes/AdminRoute.tsx";
 import {
@@ -13,6 +8,7 @@ import {
   changePasswordRoute,
   registerRoute,
 } from "@/domains/auth/routes/index.tsx";
+import { route as dashboardRoute } from "@/domains/dashboard/routes/index.tsx"
 import { routeTree as partyRouteTree } from "@/domains/party/routes/index.tsx";
 import { routeTree as destPortRouteTree } from "@/domains/dest_port/routes/index.tsx";
 import { routeTree as goodsDescriptionRouteTree } from "@/domains/goods_description/routes/index.tsx";
@@ -33,16 +29,10 @@ export const rootRoute = createRootRouteWithContext<{
   ),
 });
 
-const indexRoute = createRoute({
-  getParentRoute: () => protectedRoute,
-  path: "/",
-  component: DashboardPage,
-});
-
 const adminTree = adminRoute.addChildren([registerRoute]);
 
 const protectedDomainTree = protectedRoute.addChildren([
-  indexRoute,
+  dashboardRoute,
   changePasswordRoute,
   partyRouteTree,
   destPortRouteTree,

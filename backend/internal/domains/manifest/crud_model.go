@@ -16,6 +16,9 @@ type Manifest struct {
 	Groupage bool      `json:"groupage"`
 	Remarks  *string   `json:"remarks"`
 	Date     string    `json:"date"` // YYYY-MM-DD
+	CBM      float64   `json:"cbm"`
+	Weight   float64   `json:"weight"`
+	Amount   float64   `json:"amount"`
 }
 
 func (m *Manifest) ValidateManifest() error {
@@ -40,6 +43,9 @@ type Response struct {
 	Groupage bool      `json:"groupage"`
 	Remarks  *string   `json:"remarks"`
 	Date     string    `json:"date"`
+	CBM      float64   `json:"cbm"`
+	Weight   float64   `json:"weight"`
+	Amount   float64   `json:"amount"`
 }
 
 type ReportRow struct {

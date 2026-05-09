@@ -18,6 +18,13 @@ func NewDeliveryNote(req CreateDeliveryNoteRequest) (*DeliveryNote, []DeliveryNo
 		return nil, nil, errors.New("at least one item is required")
 	}
 
+	if req.DeliveredByID == nil && req.CollectedByID == nil {
+		return nil, nil, errors.New("either delivered_by_id or collected_by_id must be set")
+	}
+	if req.DeliveredByID != nil && req.CollectedByID != nil {
+		return nil, nil, errors.New("only one of delivered_by_id or collected_by_id can be set")
+	}
+
 	deliveredAt := req.DeliveredAt
 	if deliveredAt.IsZero() {
 		deliveredAt = time.Now()
@@ -27,6 +34,7 @@ func NewDeliveryNote(req CreateDeliveryNoteRequest) (*DeliveryNote, []DeliveryNo
 		ManifestItemID: req.ManifestItemID,
 		DeliveredBy:    req.DeliveredBy,
 		DeliveredByID:  req.DeliveredByID,
+		CollectedByID:  req.CollectedByID,
 		DeliveredAt:    deliveredAt,
 		Notes:          req.Notes,
 	}

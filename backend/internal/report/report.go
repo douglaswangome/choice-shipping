@@ -20,11 +20,12 @@ import (
 	"github.com/johnfercher/maroto/v2/pkg/props"
 )
 
-type ReportConfig struct {
-	Title    string
-	Subtitle string
-	LogoPath string
-	Address  []string
+type Config struct {
+	Title       string
+	Subtitle    string
+	LogoPath    string
+	Address     []string
+	Orientation *orientation.Type
 }
 
 var (
@@ -37,9 +38,14 @@ var (
 	headerBg  = brandRed
 )
 
-func NewReport(cfg ReportConfig) (core.Maroto, error) {
+func NewReport(cfg Config) (core.Maroto, error) {
+	pageOrientation := orientation.Vertical
+	if cfg.Orientation != nil {
+		pageOrientation = *cfg.Orientation
+	}
+
 	pageConfig := config.NewBuilder().
-		WithOrientation(orientation.Vertical).
+		WithOrientation(pageOrientation).
 		WithPageSize(pagesize.A4).
 		WithLeftMargin(10).
 		WithRightMargin(10).
@@ -71,7 +77,7 @@ func NewReport(cfg ReportConfig) (core.Maroto, error) {
 	return m, nil
 }
 
-func buildHeaderTopRow(cfg ReportConfig) core.Row {
+func buildHeaderTopRow(cfg Config) core.Row {
 	logoPart := col.New(3)
 	if cfg.LogoPath != "" {
 		logoPart.Add(image.NewFromFile(cfg.LogoPath, props.Rect{
@@ -97,7 +103,7 @@ func buildHeaderTopRow(cfg ReportConfig) core.Row {
 	)
 }
 
-func buildHeaderTitleRow(cfg ReportConfig) core.Row {
+func buildHeaderTitleRow(cfg Config) core.Row {
 	return row.New(24).Add(
 		col.New(12).Add(
 			text.New(cfg.Title, props.Text{

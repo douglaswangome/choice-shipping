@@ -51,6 +51,9 @@ func (s *Service) CreateManifest(req CreateManifestRequest) (*Manifest, error) {
 		req.Header.Groupage,
 		req.Header.Remarks,
 		req.Header.Date,
+		req.Header.CBM,
+		req.Header.Weight,
+		req.Header.Amount,
 	)
 	if err != nil {
 		return nil, err
