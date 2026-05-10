@@ -25,13 +25,11 @@ export function useDashboardRange(initialFrom?: string, initialTo?: string) {
 		dayjs(startTo).toDate(),
 	]);
 
-	// Track what WE last applied so we don't react to our own URL writes
 	const lastAppliedRef = useRef({ from: startFrom, to: startTo });
 
 	useEffect(() => {
 		if (!initialFrom || !initialTo) return;
 		const { from: lastFrom, to: lastTo } = lastAppliedRef.current;
-		// Only sync if the URL changed from something other than what we set
 		if (initialFrom === lastFrom && initialTo === lastTo) return;
 
 		lastAppliedRef.current = { from: initialFrom, to: initialTo };
@@ -42,7 +40,7 @@ export function useDashboardRange(initialFrom?: string, initialTo?: string) {
 
 	const applyPreset = (preset: typeof datePresets[number]) => {
 		const [from, to] = preset.value as [string, string];
-		lastAppliedRef.current = { from, to };    // mark as self-caused → blocks echo
+		lastAppliedRef.current = { from, to };
 		setActivePreset(preset.label as string);
 		setRange({ from, to });
 		setPickerValue([dayjs(from).toDate(), dayjs(to).toDate()]);
@@ -53,7 +51,7 @@ export function useDashboardRange(initialFrom?: string, initialTo?: string) {
 		if (val[0] && val[1]) {
 			const from = dayjs(val[0]).format('YYYY-MM-DD');
 			const to   = dayjs(val[1]).format('YYYY-MM-DD');
-			lastAppliedRef.current = { from, to }; // mark as self-caused → blocks echo
+			lastAppliedRef.current = { from, to };
 			setActivePreset(findPresetLabel(from, to));
 			setRange({ from, to });
 		}

@@ -4,6 +4,7 @@ import type { DeliveryNoteResponse } from '@/domains/delivery_note/model.ts';
 import type { Party } from '@/domains/party/model.ts';
 import type { PaginatedResponse } from '@/shared/lib/paginatedResponse.ts';
 import dayjs from 'dayjs';
+import type { GoodsDescription } from '@/domains/goods_description/model.ts';
 
 export type DateRange = {
 	from: string | null; // YYYY-MM-DD
@@ -53,4 +54,18 @@ export async function fetchPartyStats({
 		},
 	});
 	return response.data.parties;
+}
+
+export async function fetchGoodsDescriptionStats({
+	from = defaultFrom,
+	to = defaultTo
+}: DateRange): Promise<PaginatedResponse<GoodsDescription>> {
+	const response = await api.get<{ goods_descriptions: PaginatedResponse<GoodsDescription> }>('/goods_descriptions', {
+		params: {
+			created_at: `${from},${to}`,
+			page: 1,
+			size: 9999,
+		},
+	});
+	return response.data.goods_descriptions;
 }

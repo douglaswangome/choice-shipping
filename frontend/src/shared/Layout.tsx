@@ -87,7 +87,7 @@ export function Layout() {
           </Group>
         </Flex>
       </AppShell.Navbar>
-      <AppShell.Main style={{ display: "flex", flexDirection: "column" }}>
+      <AppShell.Main style={{ display: "flex", flexDirection: "column" }} pt={"xl"}>
         <Outlet />
       </AppShell.Main>
     </AppShell>
