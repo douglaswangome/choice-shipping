@@ -6,6 +6,8 @@ import { viewRoute } from "@/domains/delivery_note/routes/view.tsx";
 import { ManifestProvider } from "@/domains/manifest/context.tsx";
 import { ManifestItemProvider } from "@/domains/manifest_item/context.tsx";
 import { GoodsDescriptionProvider } from "@/domains/goods_description/context.tsx";
+import { PartyProvider } from '@/domains/party/context.tsx';
+import { StaffProvider } from '@/domains/staff/context.tsx';
 
 function DeliveryNoteLayout() {
   const filters = routes.useSearch();
@@ -15,7 +17,11 @@ function DeliveryNoteLayout() {
       <ManifestItemProvider filters={{}}>
         <ManifestProvider filters={{}}>
           <GoodsDescriptionProvider filters={{}}>
-            <Outlet />
+           <PartyProvider filters={{}}>
+             <StaffProvider filters={{}}>
+               <Outlet />
+             </StaffProvider>
+           </PartyProvider>
           </GoodsDescriptionProvider>
         </ManifestProvider>
       </ManifestItemProvider>

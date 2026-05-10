@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS delivery_notes (
 	manifest_item_id uuid NOT NULL REFERENCES manifest_items(id) ON DELETE RESTRICT,
 	name VARCHAR(20) NOT NULL UNIQUE DEFAULT (TO_CHAR(NOW(), 'YYYY-MM-DD') || ':' || LPAD(nextval('delivery_note_seq')::TEXT, 4, '0')),
 	collected_by_id uuid REFERENCES parties(id) ON DELETE RESTRICT,
-	delivered_by_id uuid REFERENCES parties(id) ON DELETE RESTRICT,
+	delivered_by_id uuid REFERENCES staff(id) ON DELETE RESTRICT,
 	delivered_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 	notes TEXT,
 	created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS delivery_note_items (
 	);
 
 CREATE INDEX idx_delivery_notes_manifest_item_id ON delivery_notes (manifest_item_id);
+CREATE INDEX idx_delivery_notes_collected_by_id ON delivery_notes (collected_by_id);
 CREATE INDEX idx_delivery_notes_delivered_by_id ON delivery_notes (delivered_by_id);
 CREATE INDEX idx_delivery_note_items_delivery_note_id ON delivery_note_items (delivery_note_id);
 CREATE INDEX idx_delivery_note_items_goods_description_id ON delivery_note_items (goods_description_id);

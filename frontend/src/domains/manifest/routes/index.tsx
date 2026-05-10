@@ -4,14 +4,20 @@ import { protectedRoute } from '@/domains/auth/routes/ProtectedRoute.tsx';
 import { Home } from '@/domains/manifest/routes/home.tsx';
 import { viewRoute } from '@/domains/manifest/routes/view.tsx';
 import { ManifestUpload } from '@/domains/manifest/components/Upload.tsx';
+import { PartyProvider } from '@/domains/party/context.tsx';
+import { StaffProvider } from '@/domains/staff/context.tsx';
 
 function ManifestLayout() {
 	const filters = routes.useSearch();
 
 	return (
-		<ManifestProvider filters={filters}>
-			<Outlet />
-		</ManifestProvider>
+		<PartyProvider filters={{}}>
+			<StaffProvider filters={{}}>
+				<ManifestProvider filters={filters}>
+					<Outlet />
+				</ManifestProvider>
+				</StaffProvider>
+			</PartyProvider>
 	)
 }
 

@@ -99,7 +99,7 @@ func NewApplication() (*Application, error) {
 	messagingService := sms.NewMessagingService(manifestItemRepository)
 	smsHandler := sms.NewSmsHandler(logger, messagingService)
 
-	deliveryNoteRepository := delivery_note.NewPostgresDeliveryNoteRepository(db)
+	deliveryNoteRepository := delivery_note.NewPostgresDeliveryNoteRepository(db, goodsDescriptionRepository, manifestItemRepository)
 	deliveryNoteHandler := delivery_note.NewDeliveryNoteHandler(logger, deliveryNoteRepository)
 
 	authRepository := auth.NewPostgresAuthRepository(db)

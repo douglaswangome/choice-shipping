@@ -92,7 +92,7 @@ func (repo *PostgresManifestItemRepository) UpdateMessageStatus(ctx context.Cont
 	)
 }
 
-func (repo *PostgresManifestItemRepository) UpdateDeliveryStatus(ctx context.Context, id uuid.UUID, status string) error {
+func (repo *PostgresManifestItemRepository) UpdateDeliveryStatusTx(ctx context.Context, tx *sql.Tx, id uuid.UUID, status string) error {
 	query := `
 		UPDATE manifest_items
 		SET delivery_status = $1

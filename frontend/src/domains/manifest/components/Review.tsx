@@ -26,6 +26,7 @@ import type {
 	SSEDoneEvent,
 } from '@/domains/manifest/model.ts';
 import { useCreateManifest } from '@/domains/manifest/mutations.ts';
+import { queryClient } from '@/shared/lib/queryClient.ts';
 
 type ManifestReviewProps = {
 	pages: ManifestPageData[];
@@ -47,7 +48,12 @@ export function ManifestReview({ pages, doneEvent, onReset }: ManifestReviewProp
 
 		createManifest.mutate(
 			{ header , items: allItems },
-			{ onSuccess: () => setSubmitted(true), onSettled: () => setSubmitting(false) }
+			{
+				onSuccess: () => {
+					setSubmitted(true)
+					queryClient.invalidateQueries({ refetchType: "all" })
+				},
+				onSettled: () => setSubmitting(false) }
 		)
 	}
 

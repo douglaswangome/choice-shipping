@@ -19,5 +19,16 @@ export const adminRoute = createRoute({
 			});
 		}
 	},
+	validateSearch: (search: Record<string, unknown>) => ({
+		phone:
+			typeof search.phone === 'string'
+				? search.phone
+				: undefined,
+
+		redirect:
+			typeof search.redirect === 'string'
+				? search.redirect
+				: undefined,
+	}),
 	component: () => <Outlet />,
 });

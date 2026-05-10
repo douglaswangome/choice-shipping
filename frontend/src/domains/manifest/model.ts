@@ -40,6 +40,8 @@ export type Manifest = {
 	cbm: number;
 	weight: number;
 	amount: number;
+	created_at: string;
+	updated_at: string;
 }
 
 export type ManifestHeader = {

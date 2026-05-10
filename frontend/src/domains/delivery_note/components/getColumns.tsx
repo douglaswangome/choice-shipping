@@ -48,12 +48,6 @@ export function getColumns({
       },
     },
     {
-      accessorKey: "delivered_by",
-      header: "Delivered By",
-      enableSorting: true,
-      cell: ({ row }) => <Text>{row.original.delivered_by}</Text>,
-    },
-    {
       accessorKey: "delivered_at",
       header: "Delivered At",
       enableSorting: true,

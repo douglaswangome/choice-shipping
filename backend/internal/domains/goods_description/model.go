@@ -1,6 +1,7 @@
 package goods_description
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 
@@ -65,7 +66,7 @@ type Repository interface {
 	CreateGoodsDescription(goodsDescription *GoodsDescription) (*GoodsDescription, error)
 	CreateGoodsDescriptionTx(tx *sql.Tx, goodsDescription *GoodsDescription) (*GoodsDescription, error)
 	GetGoodsDescriptionByID(id uuid.UUID) (*GoodsDescription, error)
-	UpdateDeliveryQuantity(id uuid.UUID, deliveredQuantity int) error
+	UpdateDeliveryQuantityTx(ctx context.Context, tx *sql.Tx, id uuid.UUID, deliveredQuantity int) error
 	ListGoodsDescriptions(query query_params.QueryParams) ([]*GoodsDescription, int, error)
 	ListAllGoodsDescriptions() ([]*GoodsDescription, error)
 }

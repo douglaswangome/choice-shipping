@@ -11,9 +11,6 @@ func NewDeliveryNote(req CreateDeliveryNoteRequest) (*DeliveryNote, []DeliveryNo
 	if req.ManifestItemID == uuid.Nil {
 		return nil, nil, errors.New("manifest_item_id is required")
 	}
-	if req.DeliveredBy == "" {
-		return nil, nil, errors.New("delivered_by is required")
-	}
 	if len(req.Items) == 0 {
 		return nil, nil, errors.New("at least one item is required")
 	}

@@ -13,7 +13,7 @@ type FilterParam struct {
 }
 
 func isTimestampRangeFilter(column string) bool {
-	return column == "created_at" || column == "updated_at"
+	return strings.HasSuffix(column, "created_at") || strings.HasSuffix(column, "updated_at")
 }
 
 func parseRangeBounds(raw string) (string, string) {

@@ -95,7 +95,7 @@ export function Home() {
         addButton={
           <Button
             leftSection={<PlusIcon size={16} />}
-            onClick={() => navigate({ to: "/staff/add" })}
+            onClick={() => navigate({ to: "/auth/register" })}
           >
             Add Staff
           </Button>

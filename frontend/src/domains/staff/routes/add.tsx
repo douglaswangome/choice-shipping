@@ -19,7 +19,7 @@ export function Add() {
 		<CenterFlex>
 			<Stack p="md">
 			<Title order={3} fw={500}>
-				Add Staff
+				Register Staff
 			</Title>
 			<Form
 				initialValues={{ name: "", phone: "" }}

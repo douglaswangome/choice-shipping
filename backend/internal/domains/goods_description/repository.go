@@ -1,6 +1,7 @@
 package goods_description
 
 import (
+	"context"
 	"database/sql"
 
 	"github.com/douglaswangome/choice_shipping/backend/internal/database"
@@ -57,18 +58,13 @@ func (repo *PostgresGoodsDescriptionRepository) GetGoodsDescriptionByID(id uuid.
 	return goodsDescription, nil
 }
 
-func (repo *PostgresGoodsDescriptionRepository) UpdateDeliveryQuantity(id uuid.UUID, deliveredQuantity int) error {
-	query := `
+func (repo *PostgresGoodsDescriptionRepository) UpdateDeliveryQuantityTx(ctx context.Context, tx *sql.Tx, id uuid.UUID, deliveredQuantity int) error {
+	_, err := tx.ExecContext(ctx, `
 		UPDATE goods_descriptions
-		SET delivered_quantity = $1
+		SET delivered_quantity = delivered_quantity + $1
 		WHERE id = $2
-	`
-	return database.ExecWithRowsAffected(
-		repo.Database,
-		query,
-		deliveredQuantity,
-		id,
-	)
+	`, deliveredQuantity, id)
+	return err
 }
 
 func (repo *PostgresGoodsDescriptionRepository) ListGoodsDescriptions(query query_params.QueryParams) ([]*GoodsDescription, int, error) {

@@ -10,6 +10,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 	_ "sync"
 	"time"
 )
@@ -17,8 +18,95 @@ import (
 // =========================================================================
 // 1. HTTP HANDLER LOGIC (STREAMING)
 // =========================================================================
+// =========================================================================
+// 1. HTTP HANDLER LOGIC (STREAMING WITH CONCURRENCY)
+// =========================================================================
 
-// ProcessManifestStream processes pages and streams real-time updates via SSE.
+//func (h *Handler) ProcessManifestStream(streamCtx context.Context, sse *SSEWriter, pagesText []string, totalPages int) {
+//	processedPages := 0
+//	skippedPages := 0
+//
+//	var wg sync.WaitGroup
+//	type pageResult struct {
+//		PageNumber int
+//		Data       *PageData
+//		Err        error
+//	}
+//	resultsChan := make(chan pageResult, totalPages)
+//
+//	// =========================================================================
+//	// SEMAPHORE PATTERN: Limit to 3 concurrent requests at a time.
+//	// This prevents you from triggering NVIDIA's "burst" (Requests Per Second)
+//	// limits while still being 3x faster than sequential processing!
+//	// =========================================================================
+//	concurrencyLimit := 3
+//	sem := make(chan struct{}, concurrencyLimit)
+//
+//	// Fire the requests
+//	for i, text := range pagesText {
+//		wg.Add(1)
+//
+//		go func(pageNumber int, pageText string) {
+//			defer wg.Done()
+//
+//			// 1. Acquire a token (blocks if 3 goroutines are already running)
+//			sem <- struct{}{}
+//			// 2. Ensure we release the token when this goroutine finishes
+//			defer func() { <-sem }()
+//
+//			// Use a generous 2-minute timeout per page to allow for 429 retries
+//			pageCtx, cancelPage := context.WithTimeout(streamCtx, 2*time.Minute)
+//			defer cancelPage()
+//
+//			data, err := h.AI.ProcessPage(pageCtx, pageText, pageNumber)
+//			resultsChan <- pageResult{PageNumber: pageNumber, Data: data, Err: err}
+//		}(i+1, text)
+//	}
+//
+//	// Wait for them all to finish in the background
+//	go func() {
+//		wg.Wait()
+//		close(resultsChan)
+//	}()
+//
+//	// Stream them to the frontend as they complete
+//	for res := range resultsChan {
+//		if res.Err != nil {
+//			h.Logger.Printf("[ERROR] Page %d failed: %v", res.PageNumber, res.Err)
+//			skippedPages++
+//
+//			// Stream Error Event
+//			_ = sse.Send(SSEEventError, SSEErrorEvent{
+//				Type:       SSEEventError,
+//				PageNumber: res.PageNumber,
+//				TotalPages: totalPages,
+//				Message:    res.Err.Error(),
+//			})
+//			continue
+//		}
+//
+//		processedPages++
+//
+//		// Stream Success Event instantly
+//		if err := sse.Send(SSEEventPage, SSEPageEvent{
+//			Type:       SSEEventPage,
+//			TotalPages: totalPages,
+//			Data:       res.Data,
+//		}); err != nil {
+//			h.Logger.Printf("client disconnected — stopping stream")
+//			return // Exit immediately if the client closed the browser
+//		}
+//	}
+//
+//	// Stream the final "Done" event with a summary
+//	_ = sse.Send(SSEEventDone, SSEDoneEvent{
+//		Type:           SSEEventDone,
+//		TotalPages:     totalPages,
+//		ProcessedPages: processedPages,
+//		SkippedPages:   skippedPages,
+//	})
+//}
+
 func (h *Handler) ProcessManifestStream(streamCtx context.Context, sse *SSEWriter, pagesText []string, totalPages int) {
 	processedPages := 0
 	skippedPages := 0
@@ -28,25 +116,91 @@ func (h *Handler) ProcessManifestStream(streamCtx context.Context, sse *SSEWrite
 	// Processes pages sequentially. The AIService automatically sleeps on 429s.
 	// =========================================================================
 
+	//for i, text := range pagesText {
+	//	pageNumber := i + 1
+	//
+	//	// 2-minute timeout per page just in case of heavy rate limiting
+	//	pageCtx, cancelPage := context.WithTimeout(streamCtx, 2*time.Minute)
+	//
+	//	pageData, err := h.AI.ProcessPage(pageCtx, text, pageNumber)
+	//	cancelPage()
+	//
+	//	if err != nil {
+	//		h.Logger.Printf("[ERROR] Page %d failed: %v", pageNumber, err)
+	//		skippedPages++
+	//
+	//		// Stream the error to the frontend so the user knows this page failed
+	//		_ = sse.Send(SSEEventError, SSEErrorEvent{
+	//			Type:       SSEEventError,
+	//			PageNumber: pageNumber,
+	//			TotalPages: totalPages,
+	//			Message:    err.Error(),
+	//		})
+	//		continue
+	//	}
+	//
+	//	processedPages++
+	//
+	//	// Stream the successful page back to the frontend instantly
+	//	if err := sse.Send(SSEEventPage, SSEPageEvent{
+	//		Type:       SSEEventPage,
+	//		TotalPages: totalPages,
+	//		Data:       pageData,
+	//	}); err != nil {
+	//		h.Logger.Printf("client disconnected — stopping stream")
+	//		return // Exit immediately if the client closed the browser
+	//	}
+	//}
+	//
+	//// Stream the final "Done" event with a summary
+	//_ = sse.Send(SSEEventDone, SSEDoneEvent{
+	//	Type:           SSEEventDone,
+	//	TotalPages:     totalPages,
+	//	ProcessedPages: processedPages,
+	//	SkippedPages:   skippedPages,
+	//})
+
+	// =========================================================================
+	// PAID TIER / PRODUCTION LOGIC (COMMENTED OUT - USE WHEN YOU UPGRADE)
+	// Fires all pages concurrently using Goroutines.
+	// =========================================================================
+	var wg sync.WaitGroup
+	type pageResult struct {
+		PageNumber int
+		Data       *PageData
+		Err        error
+	}
+	resultsChan := make(chan pageResult, totalPages)
+
+	// Fire all requests at the exact same time
 	for i, text := range pagesText {
-		pageNumber := i + 1
+		wg.Add(1)
+		go func(pageNumber int, pageText string) {
+			defer wg.Done()
+			pageCtx, cancelPage := context.WithTimeout(streamCtx, 30*time.Second)
+			defer cancelPage()
 
-		// 2-minute timeout per page just in case of heavy rate limiting
-		pageCtx, cancelPage := context.WithTimeout(streamCtx, 2*time.Minute)
+			data, err := h.AI.ProcessPage(pageCtx, pageText, pageNumber)
+			resultsChan <- pageResult{PageNumber: pageNumber, Data: data, Err: err}
+		}(i+1, text)
+	}
 
-		pageData, err := h.AI.ProcessPage(pageCtx, text, pageNumber)
-		cancelPage()
+	// Wait for them all to finish in the background
+	go func() {
+		wg.Wait()
+		close(resultsChan)
+	}()
 
-		if err != nil {
-			h.Logger.Printf("[ERROR] Page %d failed: %v", pageNumber, err)
+	// Stream them to the frontend as they complete
+	for res := range resultsChan {
+		if res.Err != nil {
+			h.Logger.Printf("[ERROR] Page %d failed: %v", res.PageNumber, res.Err)
 			skippedPages++
-
-			// Stream the error to the frontend so the user knows this page failed
 			_ = sse.Send(SSEEventError, SSEErrorEvent{
 				Type:       SSEEventError,
-				PageNumber: pageNumber,
+				PageNumber: res.PageNumber,
 				TotalPages: totalPages,
-				Message:    err.Error(),
+				Message:    res.Err.Error(),
 			})
 			continue
 		}
@@ -57,7 +211,7 @@ func (h *Handler) ProcessManifestStream(streamCtx context.Context, sse *SSEWrite
 		if err := sse.Send(SSEEventPage, SSEPageEvent{
 			Type:       SSEEventPage,
 			TotalPages: totalPages,
-			Data:       pageData,
+			Data:       res.Data,
 		}); err != nil {
 			h.Logger.Printf("client disconnected — stopping stream")
 			return // Exit immediately if the client closed the browser
@@ -71,74 +225,6 @@ func (h *Handler) ProcessManifestStream(streamCtx context.Context, sse *SSEWrite
 		ProcessedPages: processedPages,
 		SkippedPages:   skippedPages,
 	})
-
-	// =========================================================================
-	// PAID TIER / PRODUCTION LOGIC (COMMENTED OUT - USE WHEN YOU UPGRADE)
-	// Fires all pages concurrently using Goroutines.
-	// =========================================================================
-	/*
-		var wg sync.WaitGroup
-		type pageResult struct {
-			PageNumber int
-			Data       *PageData
-			Err        error
-		}
-		resultsChan := make(chan pageResult, totalPages)
-
-		// Fire all requests at the exact same time
-		for i, text := range pagesText {
-			wg.Add(1)
-			go func(pageNumber int, pageText string) {
-				defer wg.Done()
-				pageCtx, cancelPage := context.WithTimeout(streamCtx, 30*time.Second)
-				defer cancelPage()
-
-				data, err := h.AI.ProcessPage(pageCtx, pageText, pageNumber)
-				resultsChan <- pageResult{PageNumber: pageNumber, Data: data, Err: err}
-			}(i+1, text)
-		}
-
-		// Wait for them all to finish in the background
-		go func() {
-			wg.Wait()
-			close(resultsChan)
-		}()
-
-		// Stream them to the frontend as they complete
-		for res := range resultsChan {
-			if res.Err != nil {
-				h.Logger.Printf("[ERROR] Page %d failed: %v", res.PageNumber, res.Err)
-				skippedPages++
-				_ = sse.Send(SSEEventError, SSEErrorEvent{
-					Type:       SSEEventError,
-					PageNumber: res.PageNumber,
-					TotalPages: totalPages,
-					Message:    res.Err.Error(),
-				})
-				continue
-			}
-
-			processedPages++
-
-			// Stream the successful page back to the frontend instantly
-			if err := sse.Send(SSEEventPage, SSEPageEvent{
-				Type:       SSEEventPage,
-				TotalPages: totalPages,
-				Data:       res.Data,
-			}); err != nil {
-				h.Logger.Printf("client disconnected — stopping stream")
-				return // Exit immediately if the client closed the browser
-			}
-		}
-
-		// Stream the final "Done" event with a summary
-		_ = sse.Send(SSEEventDone, SSEDoneEvent{
-			Type:           SSEEventDone,
-			TotalPages:     totalPages,
-			ProcessedPages: processedPages,
-			SkippedPages:   skippedPages,
-		})
-	*/
 }
 
 // =========================================================================
@@ -157,125 +243,6 @@ func (o *AIService) ProcessPage(ctx context.Context, rawText string, pageNumber 
 	// Delegate the extraction and rate-limit retry logic to structureAsJSON
 	return o.structureAsJSON(ctx, rawText, pageNumber)
 }
-
-//func (o *AIService) structureAsJSON(ctx context.Context, rawText string, pageNumber int) (*PageData, error) {
-//	apiKey := os.Getenv("GROQ_API_KEY")
-//	if apiKey == "" {
-//		return nil, fmt.Errorf("GROQ_API_KEY is missing from environment")
-//	}
-//
-//	const maxAttempts = 5
-//	var lastErr error
-//	client := &http.Client{Timeout: 60 * time.Second}
-//
-//	for attempt := 1; attempt <= maxAttempts; attempt++ {
-//		requestBody := map[string]interface{}{
-//			"model": "qwen/qwen3-32b",
-//			"messages": []map[string]string{
-//				{
-//					"role":    "system",
-//					"content": "You output only valid JSON. No explanation. No markdown. No code fences. Start with { and end with }.",
-//				},
-//				{
-//					"role":    "user",
-//					"content": fmt.Sprintf(jsonStructuringPrompt, rawText),
-//				},
-//			},
-//			"response_format": map[string]string{"type": "json_object"}, // Forces strict JSON
-//			"temperature":     0,
-//			"max_tokens":      4096,
-//		}
-//
-//		jsonValue, _ := json.Marshal(requestBody)
-//		req, err := http.NewRequestWithContext(ctx, "POST", "https://api.groq.com/openai/v1/chat/completions", bytes.NewBuffer(jsonValue))
-//		if err != nil {
-//			return nil, err
-//		}
-//
-//		req.Header.Set("Content-Type", "application/json")
-//		req.Header.Set("Authorization", "Bearer "+apiKey)
-//
-//		resp, err := client.Do(req)
-//		if err != nil {
-//			lastErr = fmt.Errorf("groq api request failed: %w", err)
-//			fmt.Printf("\n[WARNING] Page %d: Network error (Attempt %d/%d): %v\n", pageNumber, attempt, maxAttempts, err)
-//			time.Sleep(time.Second * 2)
-//			continue
-//		}
-//
-//		// -------------------------------------------------------------
-//		// DYNAMIC WAITING: Wait for Tokens to Refresh on 429
-//		// -------------------------------------------------------------
-//		if resp.StatusCode == http.StatusTooManyRequests {
-//			waitTime := time.Second * 5 // Default fallback
-//
-//			// Read headers from Groq telling us exactly how long to wait
-//			if retryAfter := resp.Header.Get("Retry-After"); retryAfter != "" {
-//				if parsed, err := strconv.Atoi(retryAfter); err == nil {
-//					waitTime = time.Duration(parsed) * time.Second
-//				}
-//			} else if resetTokens := resp.Header.Get("x-ratelimit-reset-tokens"); resetTokens != "" {
-//				if parsedDur, err := time.ParseDuration(resetTokens); err == nil {
-//					if parsedDur > waitTime {
-//						waitTime = parsedDur
-//					}
-//				}
-//			}
-//
-//			// Add a slight 500ms buffer to ensure the token bucket fully resets
-//			waitTime += time.Millisecond * 500
-//
-//			fmt.Printf("\n[WARNING] Page %d: Rate limited (429). Waiting %v before attempt %d/%d...\n", pageNumber, waitTime, attempt+1, maxAttempts)
-//
-//			resp.Body.Close() // Manually close in loop to prevent memory leaks
-//
-//			select {
-//			case <-ctx.Done():
-//				return nil, ctx.Err()
-//			case <-time.After(waitTime):
-//				continue // Try again!
-//			}
-//		}
-//
-//		if resp.StatusCode != http.StatusOK {
-//			bodyBytes, _ := io.ReadAll(resp.Body)
-//			resp.Body.Close()
-//			lastErr = fmt.Errorf("groq returned status %d: %s", resp.StatusCode, string(bodyBytes))
-//
-//			// If it is a server error (500s), it's worth retrying
-//			if resp.StatusCode >= 500 {
-//				time.Sleep(time.Second * 3)
-//				continue
-//			}
-//
-//			// If it's a 4xx error (other than 429), our request is malformed. No point retrying.
-//			return nil, lastErr
-//		}
-//
-//		var response struct {
-//			Choices []struct {
-//				Message struct {
-//					Content string `json:"content"`
-//				} `json:"message"`
-//			} `json:"choices"`
-//		}
-//
-//		if err := json.NewDecoder(resp.Body).Decode(&response); err != nil {
-//			resp.Body.Close()
-//			return nil, err
-//		}
-//
-//		resp.Body.Close() // Cleanly close upon success
-//
-//		if len(response.Choices) == 0 {
-//			return nil, fmt.Errorf("no choices returned from api")
-//		}
-//
-//		return parseAIResponse(response.Choices[0].Message.Content, pageNumber)
-//	}
-//
-//	return nil, fmt.Errorf("failed to process page %d after %d attempts. last error: %w", pageNumber, maxAttempts, lastErr)
-//}
 
 func (o *AIService) structureAsJSON(ctx context.Context, rawText string, pageNumber int) (*PageData, error) {
 	apiKey := os.Getenv("NVIDIA_API_KEY")
@@ -503,12 +470,16 @@ CRITICAL RULES:
 2. EXTRACT HEADER FIRST: Look for overall manifest details like Manifest Name (e.g., "ER326TH"), Groupage, and Date.
 3. SKIP HEADERS: Ignore the column headers ("HB/L", "Marks", etc.). Do NOT create a manifest item for the final "TOTAL:" row at the bottom of the page.
 4. STRICT ANTI-BLEEDING: If a field is missing in the raw text, use a blank string "" or 0.0. Do NOT steal data from other columns!
+   - NEVER reuse or copy a "mark", "shipper", or "consignee" from a previous item into the current item.
    - NEVER use the Destination Port (e.g., "NAIROBI, KENYA") as a Shipper or Consignee "name". 
    - NEVER copy "weight", "cbm", or "quantity" values into the "amount" field. 
    - If there is no explicit price/amount listed (indicated by KSH, USD, or SEA FREIGHT), you MUST set "amount" to 0.0.
-5. MARKS vs SHIPPING ORDERS: 
-   - Marks are usually names/places (e.g., "FLABKENYA").
-   - Shipping Orders are strictly alphanumeric codes. Separate multiple shipping orders into the array. Do not put names here!
+5. POSITIONAL ANCHORS (HBL -> MARKS -> SHIPPING ORDER -> SHIPPER): 
+   - The data almost always flows in this exact sequence.
+   - "Marks" is the text located exactly between the HBL (e.g., "ER32603") and the Shipping Order. It is often a name or short phrase (e.g., "MIKE", "WALTER").
+   - "Shipping Orders" are strictly alphanumeric codes (e.g., "260103151E"). Separate multiple orders into the array. Do not put names here!
+   - "Shipper" is the text located AFTER the Shipping Order.
+   - Do NOT confuse the Mark with the Shipper Name!
 6. STITCH FRAGMENTS: Reconstruct broken text across lines. For example, "26010315\n1E" becomes "260103151E", "CABI\nN\nET" becomes "CABINET".
 7. PARSING GOODS: Goods appear in the format "NAME(QTY UOM)". 
    - Example: "TILE(6PLT)" -> name: "TILE", quantity: 6, unit_of_measure: "PLT".

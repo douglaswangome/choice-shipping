@@ -14,7 +14,7 @@ import {
 	ActionIcon,
 	Button,
 	Checkbox,
-	Paper
+	Paper, NumberFormatter
 } from '@mantine/core';
 import { useMemo, useState } from 'react';
 import {
@@ -291,11 +291,11 @@ export function ItemsWithGoods({ manifest_id, items, goods, parties, isLoading }
 									<Accordion.Panel>
 										<Stack>
 											<Group gap={10}>
-												<Text size={"sm"}>Qty: {item.quantity}</Text>
-												<Text size={"sm"}>CBM: {item.cbm}</Text>
-												<Text size={"sm"}>Weight: {item.weight}</Text>
-												<Text size={"sm"}>Amount: {item.amount}</Text>
-												<Text size={"sm"}>Deposit: {item.deposit}</Text>
+												<Text size={"sm"}>Qty: <NumberFormatter value={item.quantity} thousandSeparator={","} decimalScale={2}/></Text>
+												<Text size={"sm"}>CBM: <NumberFormatter value={item.cbm} thousandSeparator={","} decimalScale={2}/></Text>
+												<Text size={"sm"}>Weight: <NumberFormatter value={item.weight} thousandSeparator={","} decimalScale={2}/></Text>
+												<Text size={"sm"}>Amount: <NumberFormatter value={item.amount} thousandSeparator={","} decimalScale={2}/></Text>
+												<Text size={"sm"}>Deposit: <NumberFormatter value={item.deposit} thousandSeparator={","} decimalScale={2}/></Text>
 											</Group>
 											{item.marks ? (
 												<Text size={"sm"} c={"dimmed"}>Marks: {item.marks}</Text>

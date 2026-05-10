@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from '@tanstack/react-router';
+import { useRouter, useSearch } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import type { ConfirmPasswordResetRequest, RegisterRequest, VerifyResetCodeRequest } from '@/domains/auth/model.ts';
 import { OPERATIONS } from '@/domains/auth/operations.ts';
@@ -7,16 +7,28 @@ import { OPERATIONS } from '@/domains/auth/operations.ts';
 export function useLogin() {
 	const router = useRouter();
 
+	// read query params from current route
+	const search = useSearch({ strict: false });
+
 	return useMutation({
 		mutationKey: ['login'],
 		mutationFn: OPERATIONS.login,
+
 		onSuccess: (data) => {
 			if (data.must_change_password) {
 				router.navigate({ to: '/auth/change-password' });
-			} else {
-				router.navigate({ to: '/' });
+				return;
 			}
+
+			// use redirect param if present
+			const redirect =
+				typeof search.redirect === 'string'
+					? decodeURIComponent(search.redirect)
+					: '/';
+
+			router.navigate({ to: redirect });
 		},
+
 		onError: () => toast.error('Invalid credentials'),
 	});
 }

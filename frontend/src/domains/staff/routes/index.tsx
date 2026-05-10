@@ -2,7 +2,6 @@ import { StaffProvider } from "@/domains/staff/context.tsx";
 import { createRoute, Outlet } from "@tanstack/react-router";
 import { protectedRoute } from '@/domains/auth/routes/ProtectedRoute.tsx';
 import { Home } from "@/domains/staff/routes/home.tsx";
-import { addRoute } from "@/domains/staff/routes/add.tsx";
 import { updateRoute } from "@/domains/staff/routes/update.tsx";
 import { viewRoute } from "@/domains/staff/routes/view.tsx";
 
@@ -30,7 +29,6 @@ const indexRoute = createRoute({
 
 export const routeTree = routes.addChildren([
   indexRoute,
-  addRoute,
   updateRoute,
   viewRoute,
 ]);

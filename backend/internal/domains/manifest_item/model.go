@@ -120,7 +120,7 @@ type Repository interface {
 	CreateManifestItem(manifestItem *ManifestItem) (*ManifestItem, error)
 	CreateManifestItemTx(tx *sql.Tx, manifestItem *ManifestItem) (*ManifestItem, error)
 	GetManifestItemByID(id uuid.UUID) (*ManifestItem, error)
-	UpdateDeliveryStatus(ctx context.Context, id uuid.UUID, status string) error
+	UpdateDeliveryStatusTx(ctx context.Context, tx *sql.Tx, id uuid.UUID, status string) error
 	UpdateMessageStatus(ctx context.Context, id uuid.UUID, status string) error
 	ListManifestItems(query query_params.QueryParams) ([]*ManifestItem, int, error)
 	ListAllManifestItems() ([]*ManifestItem, error)
