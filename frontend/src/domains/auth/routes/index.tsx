@@ -22,9 +22,13 @@ const authRoute = createRoute({
 export const loginRoute = createRoute({
 	getParentRoute: () => authRoute,
 	path: '/login',
-	beforeLoad: async () => {
+	beforeLoad: async ({ context }) => {
 		try {
-			await OPERATIONS.me();
+			await context.queryClient.fetchQuery({
+				queryKey: ['me'],
+				queryFn: OPERATIONS.me,
+				staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+			});
 			throw redirect({ to: '/' });
 		} catch (e) {
 			if ((e as any)?.isRedirect) throw e;

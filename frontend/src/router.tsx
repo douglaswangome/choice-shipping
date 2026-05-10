@@ -18,14 +18,17 @@ import { routeTree as deliveryNoteRouteTree } from "@/domains/delivery_note/rout
 import { routeTree as staffRouteTree } from "@/domains/staff/routes/index.tsx";
 import { routeTree as roleRouteTree } from "@/domains/role/routes/index.tsx";
 import { PermissionProvider } from '@/domains/permission/context.tsx';
+import { AuthProvider } from '@/domains/auth/context.tsx';
 
 export const rootRoute = createRootRouteWithContext<{
   queryClient: QueryClient;
 }>()({
   component: () => (
-    <PermissionProvider>
-      <Outlet />
-    </PermissionProvider>
+    <AuthProvider>
+      <PermissionProvider>
+        <Outlet />
+      </PermissionProvider>
+    </AuthProvider>
   ),
 });
 

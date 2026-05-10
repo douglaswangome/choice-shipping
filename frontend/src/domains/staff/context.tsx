@@ -12,6 +12,17 @@ type StaffContextType = CustomContextType<Staff>;
 
 const StaffContext = createContext<StaffContextType | null>(null);
 
+function uniqueById<T extends { id: string }>(items: T[]): T[] {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    if (seen.has(item.id)) {
+      return false;
+    }
+    seen.add(item.id);
+    return true;
+  });
+}
+
 export function StaffProvider({ children, filters }: CustomContextProps) {
   const params = useMemo(() => returnParams(filters), [filters]);
 
@@ -29,8 +40,17 @@ export function StaffProvider({ children, filters }: CustomContextProps) {
   });
 
   const allStaff = useMemo(() => {
-    return Array.isArray(queryAll.data) ? queryAll.data : [];
+    const staff = Array.isArray(queryAll.data) ? queryAll.data : [];
+    return uniqueById(staff);
   }, [queryAll.data]);
+
+  const response = useMemo(() => {
+    const data = query.data || emptyPaginatedResponse<Staff>();
+    return {
+      ...data,
+      content: uniqueById(data.content || []),
+    };
+  }, [query.data]);
 
   const staffMap = useMemo(() => {
     return allStaff.reduce(
@@ -38,12 +58,12 @@ export function StaffProvider({ children, filters }: CustomContextProps) {
         acc[curr.id] = `${curr.name} (${curr.phone})`;
         return acc;
       },
-      {} as Record<string, any>,
+      {} as Record<string, string>,
     );
   }, [allStaff]);
 
   const value: StaffContextType = {
-    response: query.data || emptyPaginatedResponse<Staff>(),
+    response,
     all: allStaff,
     map: staffMap,
     loading: query.isLoading || queryAll.isLoading,

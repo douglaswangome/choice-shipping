@@ -42,7 +42,7 @@ export function getColumns({
             manifestItem.manifest_id)
           : note.manifest_item_id;
         const label = manifestItem
-          ? `${manifestItem.hbl} (${manifestName})`
+          ? `${manifestItem.hbl}(${manifestName})`
           : note.manifest_item_id;
         return <Text>{label}</Text>;
       },

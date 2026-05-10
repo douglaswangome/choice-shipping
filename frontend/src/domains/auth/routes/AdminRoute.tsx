@@ -1,13 +1,18 @@
 import { createRoute, redirect, Outlet } from '@tanstack/react-router';
 import { protectedRoute } from '@/domains/auth/routes/ProtectedRoute.tsx';
 import { OPERATIONS } from '@/domains/auth/operations.ts';
+import { RoleProvider } from '@/domains/role/context.tsx';
 
 export const adminRoute = createRoute({
 	getParentRoute: () => protectedRoute,  // child of protected, not root
 	id: 'admin',
-	beforeLoad: async ({ location }) => {
+	beforeLoad: async ({ context, location }) => {
 		try {
-			const me = await OPERATIONS.me();
+			const me = await context.queryClient.fetchQuery({
+				queryKey: ['me'],
+				queryFn: OPERATIONS.me,
+				staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+			});
 			if (!me.permissions.includes('staff:create')) {
 				throw redirect({ to: '/' });
 			}
@@ -30,5 +35,9 @@ export const adminRoute = createRoute({
 				? search.redirect
 				: undefined,
 	}),
-	component: () => <Outlet />,
+	component: () => (
+		<RoleProvider filters={{}}>
+			<Outlet />
+		</RoleProvider>
+	),
 });

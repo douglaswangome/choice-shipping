@@ -6,9 +6,13 @@ import { Layout } from '@/shared/Layout.tsx';
 export const protectedRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	id: 'protected',
-	beforeLoad: async ({ location }) => {
+	beforeLoad: async ({ context, location }) => {
 		try {
-			await OPERATIONS.me();
+			await context.queryClient.fetchQuery({
+				queryKey: ['me'],
+				queryFn: OPERATIONS.me,
+				staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+			});
 		} catch {
 			throw redirect({
 				to: '/auth/login',

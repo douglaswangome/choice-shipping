@@ -2,6 +2,7 @@ package auth
 
 import (
 	"database/sql"
+	"encoding/json"
 	"time"
 
 	"github.com/douglaswangome/choice_shipping/backend/internal/database"
@@ -74,19 +75,31 @@ func (repo *PostgresAuthRepository) CreateAuth(tx *sql.Tx, staffID, roleID uuid.
 
 func (repo *PostgresAuthRepository) GetAuthByUsernameOrPhone(login string) (*Info, error) {
 	r := &Info{}
+	var permissionsJSON []byte
 	err := repo.Database.QueryRow(`
 		SELECT
 			a.id, a.staff_id, a.role_id, a.username,
-			a.is_active, a.must_change_password
+			a.is_active, a.must_change_password,
+			COALESCE(
+				JSON_AGG(p.table_name || ':' || p.action)
+				FILTER (WHERE p.id IS NOT NULL),
+				'[]'
+			) AS permissions
 		FROM auth a
 		JOIN staff s ON s.id = a.staff_id
+		LEFT JOIN role_permissions rp ON rp.role_id = a.role_id
+		LEFT JOIN permissions p ON p.id = rp.permission_id
 		WHERE a.username = $1 OR s.phone = $1
+		GROUP BY a.id
 		LIMIT 1
 	`, login).Scan(
 		&r.ID, &r.StaffID, &r.RoleID, &r.Username,
-		&r.IsActive, &r.MustChangePassword,
+		&r.IsActive, &r.MustChangePassword, &permissionsJSON,
 	)
 	if err != nil {
+		return nil, err
+	}
+	if err := parsePermissionsJSON(permissionsJSON, &r.Permissions); err != nil {
 		return nil, err
 	}
 	return r, nil
@@ -94,20 +107,40 @@ func (repo *PostgresAuthRepository) GetAuthByUsernameOrPhone(login string) (*Inf
 
 func (repo *PostgresAuthRepository) GetAuthByID(id uuid.UUID) (*Info, error) {
 	r := &Info{}
+	var permissionsJSON []byte
 	err := repo.Database.QueryRow(`
 		SELECT
 			a.id, a.staff_id, a.role_id, a.username,
-			a.is_active, a.must_change_password
+			a.is_active, a.must_change_password,
+			COALESCE(
+				JSON_AGG(p.table_name || ':' || p.action)
+				FILTER (WHERE p.id IS NOT NULL),
+				'[]'
+			) AS permissions
 		FROM auth a
+		LEFT JOIN role_permissions rp ON rp.role_id = a.role_id
+		LEFT JOIN permissions p ON p.id = rp.permission_id
 		WHERE a.id = $1
+		GROUP BY a.id
 	`, id).Scan(
 		&r.ID, &r.StaffID, &r.RoleID, &r.Username,
-		&r.IsActive, &r.MustChangePassword,
+		&r.IsActive, &r.MustChangePassword, &permissionsJSON,
 	)
 	if err != nil {
 		return nil, err
 	}
+	if err := parsePermissionsJSON(permissionsJSON, &r.Permissions); err != nil {
+		return nil, err
+	}
 	return r, nil
+}
+
+func parsePermissionsJSON(data []byte, out *[]string) error {
+	if len(data) == 0 {
+		*out = []string{}
+		return nil
+	}
+	return json.Unmarshal(data, out)
 }
 
 func (repo *PostgresAuthRepository) UpdatePassword(tx *sql.Tx, authID uuid.UUID, hashedPassword string) error {

@@ -4,13 +4,16 @@ import { protectedRoute } from '@/domains/auth/routes/ProtectedRoute.tsx';
 import { Home } from "@/domains/staff/routes/home.tsx";
 import { updateRoute } from "@/domains/staff/routes/update.tsx";
 import { viewRoute } from "@/domains/staff/routes/view.tsx";
+import { RoleProvider } from '@/domains/role/context.tsx';
 
 function StaffLayout() {
   const filters = routes.useSearch();
 
   return (
     <StaffProvider filters={filters}>
-      <Outlet />
+      <RoleProvider filters={{}}>
+        <Outlet />
+      </RoleProvider>
     </StaffProvider>
   );
 }
