@@ -1,7 +1,10 @@
 package routes
 
 import (
+	"time"
+
 	"github.com/douglaswangome/choice_shipping/backend/internal/app"
+	"github.com/douglaswangome/choice_shipping/backend/internal/middleware"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/cors"
 )
@@ -20,7 +23,7 @@ func SetupRoutes(application *app.Application) *chi.Mux {
 
 	router.Get("/health", application.HealthCheck)
 
-	router.Post("/manifests/stream", application.ManifestHandler.HandleManifestStream)
+	router.With(middleware.RateLimit(5, time.Minute)).Post("/manifests/stream", application.ManifestHandler.HandleManifestStream)
 	router.Post("/manifests", application.ManifestHandler.HandleCreateManifest)
 	router.Get("/manifests/{id}", application.ManifestHandler.HandleGetManifestByID)
 	router.Get("/manifests", application.ManifestHandler.HandleListManifests)
@@ -70,14 +73,14 @@ func SetupRoutes(application *app.Application) *chi.Mux {
 	router.Delete("/delivery_notes/{id}", application.DeliveryNoteHandler.HandleDeleteDeliveryNote)
 	router.Post("/delivery_notes/export", application.DeliveryNoteHandler.HandleExportDeliveryNotes)
 
-	router.Post("/sms/send", application.SmsHandler.HandleSendSMS)
+	router.With(middleware.RateLimit(3, time.Minute)).Post("/sms/send", application.SmsHandler.HandleSendSMS)
 
-	router.Post("/auth/register", application.AuthHandler.HandleRegister)
-	router.Post("/auth/login", application.AuthHandler.HandleLogin)
-	router.Post("/auth/refresh", application.AuthHandler.HandleRefreshToken)
-	router.Post("/auth/reset-password", application.AuthHandler.HandleRequestPasswordReset)
-	router.Post("/auth/reset-password/verify", application.AuthHandler.HandleVerifyResetCode)
-	router.Post("/auth/reset-password/confirm", application.AuthHandler.HandleResetPassword)
+	router.With(middleware.RateLimit(5, time.Hour)).Post("/auth/register", application.AuthHandler.HandleRegister)
+	router.With(middleware.RateLimit(5, 15*time.Minute)).Post("/auth/login", application.AuthHandler.HandleLogin)
+	router.With(middleware.RateLimit(10, time.Minute)).Post("/auth/refresh", application.AuthHandler.HandleRefreshToken)
+	router.With(middleware.RateLimit(3, 10*time.Minute)).Post("/auth/reset-password", application.AuthHandler.HandleRequestPasswordReset)
+	router.With(middleware.RateLimit(5, 10*time.Minute)).Post("/auth/reset-password/verify", application.AuthHandler.HandleVerifyResetCode)
+	router.With(middleware.RateLimit(5, 10*time.Minute)).Post("/auth/reset-password/confirm", application.AuthHandler.HandleResetPassword)
 
 	router.Group(func(r chi.Router) {
 		r.Use(application.AuthHandler.AuthMiddleware)
