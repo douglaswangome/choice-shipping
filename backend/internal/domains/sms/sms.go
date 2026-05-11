@@ -9,8 +9,10 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strconv"
 
 	"github.com/douglaswangome/choice_shipping/backend/internal/domains/manifest_item"
+	"github.com/google/uuid"
 )
 
 type MessagingService struct {
@@ -26,6 +28,9 @@ func NewMessagingService(manifestItemRepo manifest_item.Repository) *MessagingSe
 // SendMessage sends a single SMS and updates its status in the DB.
 // Looping over multiple SMS is handled by the caller (frontend).
 func (ms *MessagingService) SendMessage(ctx context.Context, sms SMS) error {
+	if ctx == nil {
+		ctx = context.Background()
+	}
 	apiKey := os.Getenv("TEXT_API_KEY")
 	partnerID := os.Getenv("TEXT_PARTNER_ID")
 	shortcode := os.Getenv("TEXT_SHORTCODE")
@@ -85,15 +90,32 @@ func (ms *MessagingService) SendMessage(ctx context.Context, sms SMS) error {
 	}
 
 	// ── Update DB ─────────────────────────────────────────────────
-	if err := ms.ManifestItemRepo.UpdateMessageStatus(ctx, sms.ManifestItemID, status); err != nil {
-		return fmt.Errorf("failed to update status for item %s: %w", sms.ManifestItemID, err)
+	if sms.ManifestItemID != uuid.Nil {
+		if err := ms.ManifestItemRepo.UpdateMessageStatus(ctx, sms.ManifestItemID, status); err != nil {
+			return fmt.Errorf("failed to update status for item %s: %w", sms.ManifestItemID, err)
+		}
 	}
 
 	if status == "failed" {
 		return fmt.Errorf("celcom rejected message to %s: code=%d desc=%s",
-			result.Mobile, result.ResponseCode, result.ResponseDescription,
+			formatMobile(result.Mobile), result.ResponseCode, result.ResponseDescription,
 		)
 	}
 
 	return nil
+}
+
+func formatMobile(raw json.RawMessage) string {
+	if len(raw) == 0 {
+		return ""
+	}
+	var asString string
+	if err := json.Unmarshal(raw, &asString); err == nil {
+		return asString
+	}
+	var asNumber json.Number
+	if err := json.Unmarshal(raw, &asNumber); err == nil {
+		return asNumber.String()
+	}
+	return strconv.QuoteToASCII(string(raw))
 }

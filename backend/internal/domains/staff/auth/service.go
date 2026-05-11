@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/sha256"
 	"database/sql"
@@ -218,7 +219,7 @@ func (s *Service) RequestPasswordReset(phone, ip string) error {
 		"Your Choice Shipping password reset code is: %s. Valid for 10 minutes. Do not share this code.",
 		code,
 	)
-	if err := s.MessagingService.SendMessage(nil, sms.SMS{
+	if err := s.MessagingService.SendMessage(context.Background(), sms.SMS{
 		Mobile:  phone,
 		Message: message,
 	}); err != nil {

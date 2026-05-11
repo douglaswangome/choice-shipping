@@ -249,7 +249,7 @@ func (repo *PostgresAuthRepository) RecordLoginHistory(authID *uuid.UUID, ip, ua
 func (repo *PostgresAuthRepository) CreatePasswordResetCode(authID uuid.UUID, codeHash string, expiresAt time.Time) error {
 	return database.ExecWithRowsAffected(
 		repo.Database,
-		`INSERT INTO password_reset_codes (auth_id, code_hash, expires_at) VALUES ($1, $2, $3)`,
+		`INSERT INTO staff_password_reset_codes (auth_id, code_hash, expires_at) VALUES ($1, $2, $3)`,
 		authID, codeHash, expiresAt,
 	)
 }
@@ -258,7 +258,7 @@ func (repo *PostgresAuthRepository) GetValidResetCode(authID uuid.UUID) (*Passwo
 	code := &PasswordResetCode{}
 	err := repo.Database.QueryRow(`
 		SELECT id, auth_id, code_hash, expires_at, verified_at, used_at, created_at
-		FROM password_reset_codes
+		FROM staff_password_reset_codes
 		WHERE auth_id = $1
 		  AND used_at IS NULL
 		  AND expires_at > NOW()
@@ -278,7 +278,7 @@ func (repo *PostgresAuthRepository) GetVerifiedResetCode(authID uuid.UUID) (*Pas
 	code := &PasswordResetCode{}
 	err := repo.Database.QueryRow(`
 		SELECT id, auth_id, code_hash, expires_at, verified_at, used_at, created_at
-		FROM password_reset_codes
+		FROM staff_password_reset_codes
 		WHERE auth_id = $1
 		  AND used_at IS NULL
 		  AND verified_at IS NOT NULL
@@ -298,7 +298,7 @@ func (repo *PostgresAuthRepository) GetVerifiedResetCode(authID uuid.UUID) (*Pas
 func (repo *PostgresAuthRepository) MarkResetCodeVerified(id uuid.UUID) error {
 	return database.ExecWithRowsAffected(
 		repo.Database,
-		`UPDATE password_reset_codes SET verified_at = NOW() WHERE id = $1`,
+		`UPDATE staff_password_reset_codes SET verified_at = NOW() WHERE id = $1`,
 		id,
 	)
 }
@@ -306,7 +306,7 @@ func (repo *PostgresAuthRepository) MarkResetCodeVerified(id uuid.UUID) error {
 func (repo *PostgresAuthRepository) MarkResetCodeUsed(id uuid.UUID) error {
 	return database.ExecWithRowsAffected(
 		repo.Database,
-		`UPDATE password_reset_codes SET used_at = NOW() WHERE id = $1`,
+		`UPDATE staff_password_reset_codes SET used_at = NOW() WHERE id = $1`,
 		id,
 	)
 }

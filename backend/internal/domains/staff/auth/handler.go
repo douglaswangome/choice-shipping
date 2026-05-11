@@ -180,7 +180,9 @@ func (h *Handler) HandleRequestPasswordReset(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	_ = h.Service.RequestPasswordReset(req.Phone, r.RemoteAddr)
+	if err := h.Service.RequestPasswordReset(req.Phone, r.RemoteAddr); err != nil {
+		h.Logger.Println("Password reset request failed:", err)
+	}
 	_ = utils.WriteJson(w, http.StatusOK, utils.Envelope{"message": "if that phone is registered, a reset code has been sent"})
 }
 

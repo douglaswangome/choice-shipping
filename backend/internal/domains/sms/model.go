@@ -1,6 +1,8 @@
 package sms
 
 import (
+	"encoding/json"
+
 	"github.com/google/uuid"
 )
 
@@ -25,11 +27,11 @@ type smsPayload struct {
 }
 
 type smsResult struct {
-	ResponseCode        int    `json:"respose-code"`
-	ResponseDescription string `json:"response-description"`
-	Mobile              string `json:"mobile"`
-	MessageID           string `json:"messageid"`
-	NetworkID           string `json:"networkid"`
+	ResponseCode        int             `json:"respose-code"`
+	ResponseDescription string          `json:"response-description"`
+	Mobile              json.RawMessage `json:"mobile"`
+	MessageID           string          `json:"messageid"`
+	NetworkID           int             `json:"networkid"`
 }
 
 type smsResponse struct {
