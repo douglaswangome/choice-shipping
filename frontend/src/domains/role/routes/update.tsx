@@ -60,10 +60,10 @@ export function Update() {
 				onCancel={() => navigate({ to: '/roles/view/$id', params: { id } })}
 				onSubmit={() =>
 					updateRole.mutate(
-						{ name, description },
+						{ name, description, permission_ids: permissionIds },
 						{
-							onSuccess: () => {
-								navigate({ to: '/roles/view/$id', params: { id } });
+							onSuccess: async () => {
+								await navigate({ to: '/roles/view/$id', params: { id } });
 							},
 						},
 					)

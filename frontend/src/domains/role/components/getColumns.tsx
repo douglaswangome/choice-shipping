@@ -1,8 +1,8 @@
 import type { Role } from '@/domains/role/model.ts';
 import type { ColumnDef } from '@tanstack/react-table';
 import type { ReactNode } from 'react';
-import { ActionIcon, Badge, Group, Menu, Text } from '@mantine/core';
-import { DotsSixIcon } from '@phosphor-icons/react';
+import { Badge, Text } from '@mantine/core';
+import { RowActions } from '@/components/CustomTable/RowActions.tsx';
 
 type Props = {
 	onView: (role: Role) => void;
@@ -52,16 +52,11 @@ export function getColumns({ onView, menuActions }: Props): ColumnDef<Role>[] {
 			id: 'actions',
 			header: '',
 			cell: ({ row }) => (
-				<Group justify="flex-end">
-					<Menu withinPortal position="bottom-end" shadow="sm">
-						<Menu.Target>
-							<ActionIcon variant="subtle" color="gray">
-								<DotsSixIcon size={16} />
-							</ActionIcon>
-						</Menu.Target>
-						<Menu.Dropdown>{menuActions(row.original)}</Menu.Dropdown>
-					</Menu>
-				</Group>
+				<RowActions
+					item={row.original}
+					name={"Role"}
+					columnParams={{ onView, menuActions }}
+				/>
 			),
 		},
 	];

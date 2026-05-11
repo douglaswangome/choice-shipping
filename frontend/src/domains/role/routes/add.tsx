@@ -38,7 +38,7 @@ export function Add() {
 					onCancel={() => navigate({ to: '/roles' })}
 					onSubmit={() =>
 						createRole.mutate(
-							{ name, description },
+							{ name, description, permission_ids: permissionIds },
 							{
 								onSuccess: async (created) => {
 									await navigate({ to: '/roles/view/$id', params: { id: created.id } });

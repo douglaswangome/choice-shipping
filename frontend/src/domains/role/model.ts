@@ -11,11 +11,13 @@ export type Role = {
 export type CreateRoleRequest = {
 	name: string;
 	description: string;
+	permission_ids: string[];
 };
 
 export type UpdateRoleRequest = {
 	name: string;
 	description: string;
+	permission_ids: string[];
 };
 
 export type RoleFormValues = {
