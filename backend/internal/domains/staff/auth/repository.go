@@ -73,6 +73,28 @@ func (repo *PostgresAuthRepository) CreateAuth(tx *sql.Tx, staffID, roleID uuid.
 	return err
 }
 
+func (repo *PostgresAuthRepository) ListUsernames() ([]string, error) {
+	rows, err := repo.Database.Query(`SELECT username FROM auth ORDER BY username`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	usernames := []string{}
+	for rows.Next() {
+		var username string
+		if err := rows.Scan(&username); err != nil {
+			return nil, err
+		}
+		usernames = append(usernames, username)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return usernames, nil
+}
+
 func (repo *PostgresAuthRepository) GetAuthByUsernameOrPhone(login string) (*Info, error) {
 	r := &Info{}
 	var permissionsJSON []byte

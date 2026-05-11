@@ -15,11 +15,11 @@ func NewDeliveryNote(req CreateDeliveryNoteRequest) (*DeliveryNote, []DeliveryNo
 		return nil, nil, errors.New("at least one item is required")
 	}
 
-	if req.DeliveredByID == nil && req.CollectedByID == nil {
-		return nil, nil, errors.New("either delivered_by_id or collected_by_id must be set")
+	if req.DeliveredByID == nil && req.CollectedByID == nil && req.ReceivedBy == nil {
+		return nil, nil, errors.New("either delivered_by_id, collected_by_id or received_by must be set")
 	}
-	if req.DeliveredByID != nil && req.CollectedByID != nil {
-		return nil, nil, errors.New("only one of delivered_by_id or collected_by_id can be set")
+	if req.DeliveredByID != nil && req.CollectedByID != nil && req.ReceivedBy != nil {
+		return nil, nil, errors.New("only one of delivered_by_id, collected_by_id or received_by can be set")
 	}
 
 	deliveredAt := req.DeliveredAt

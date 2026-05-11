@@ -264,7 +264,7 @@ export function ManifestStream({ file, onReset }: Props) {
 
 			{/* Timeline — seeded with page 1 as soon as we connect */}
 			{(hasStarted || pageStatuses.length > 0) && (
-				<Timeline active={completedCount - 1} bulletSize={24} lineWidth={2}>
+				<Timeline active={completedCount - 1} bulletSize={24} lineWidth={2} c={"green"}>
 					{/* Show page 1 as processing before any events arrive */}
 					{pageStatuses.length === 0 && !streamError && (
 						<Timeline.Item

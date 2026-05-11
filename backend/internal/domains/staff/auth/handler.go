@@ -226,6 +226,17 @@ func (h *Handler) HandleResetPassword(w http.ResponseWriter, r *http.Request) {
 	_ = utils.WriteJson(w, http.StatusOK, utils.Envelope{"message": "password reset successful"})
 }
 
+func (h *Handler) HandleListUsernames(w http.ResponseWriter, _ *http.Request) {
+	usernames, err := h.Service.Repo.ListUsernames()
+	if err != nil {
+		h.Logger.Println("Error listing usernames:", err)
+		_ = utils.WriteJson(w, http.StatusInternalServerError, utils.Envelope{"error": "failed to fetch usernames"})
+		return
+	}
+
+	_ = utils.WriteJson(w, http.StatusOK, utils.Envelope{"usernames": usernames})
+}
+
 func (h *Handler) HandleMe(w http.ResponseWriter, r *http.Request) {
 	authID := r.Context().Value(contextKeyAuthID).(uuid.UUID)
 

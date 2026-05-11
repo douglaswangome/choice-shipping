@@ -7,6 +7,7 @@ import type {
   RegisterResponse,
 } from "@/domains/auth/model.ts";
 import { useRegister } from "@/domains/auth/mutations.ts";
+import { OPERATIONS } from "@/domains/auth/operations.ts";
 import { CenterFlex } from "@/components/CenterFlex.tsx";
 import {
   ActionIcon,
@@ -23,6 +24,7 @@ import {
 } from "@mantine/core";
 import { CopyIcon } from "@phosphor-icons/react";
 import { PhoneInput } from "@/components/PhoneInput.tsx";
+import { useQuery } from "@tanstack/react-query";
 
 export function RegisterPage() {
   const register = useRegister();
@@ -38,6 +40,22 @@ export function RegisterPage() {
     });
   }, [roles]);
 
+  const usernamesQuery = useQuery({
+    queryKey: ["auth", "usernames"],
+    queryFn: OPERATIONS.usernames,
+    staleTime: 1000 * 60 * 10,
+  });
+
+  const usernameSet = useMemo(() => {
+    const usernames = Array.isArray(usernamesQuery.data)
+      ? usernamesQuery.data
+      : [];
+    const normalized = usernames
+      .map((username) => username.trim().toLowerCase())
+      .filter((username) => username.length > 0);
+    return new Set(normalized);
+  }, [usernamesQuery.data]);
+
   const form = useForm<RegisterRequest>({
     initialValues: {
       name: "",
@@ -48,7 +66,16 @@ export function RegisterPage() {
     validate: {
       name: isNotEmpty("Name is required"),
       phone: isNotEmpty("Phone number is required"),
-      username: isNotEmpty("Username is required"),
+      username: (value) => {
+        const normalized = value.trim().toLowerCase();
+        if (!normalized) return "Username is required";
+        if (usernamesQuery.isLoading)
+          return "Checking username availability...";
+        if (usernamesQuery.error)
+          return "Unable to validate username availability";
+        if (usernameSet.has(normalized)) return "Username already exists";
+        return null;
+      },
       role_id: isNotEmpty("Role is required"),
     },
     onSubmitPreventDefault: "always",
@@ -61,6 +88,7 @@ export function RegisterPage() {
         setRegistered(data);
         setPasswordCopied(false);
         setModalOpened(true);
+        usernamesQuery.refetch();
         form.reset();
       },
     });
@@ -103,10 +131,11 @@ export function RegisterPage() {
               const firstname = parts[0] || "";
               const lastname = parts[parts.length - 1] || "";
 
-              form.setFieldValue(
-                "username",
-                `${firstname[0]}.${lastname}`.toLowerCase(),
-              );
+              const initial = firstname.charAt(0);
+              const generatedUsername = `${initial}.${lastname}`.toLowerCase();
+
+              form.setFieldValue("username", generatedUsername);
+              form.validateField("username");
             }}
           />
           <PhoneInput

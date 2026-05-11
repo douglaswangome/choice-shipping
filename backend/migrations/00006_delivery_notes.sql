@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS delivery_notes (
 	name VARCHAR(20) NOT NULL UNIQUE DEFAULT (TO_CHAR(NOW(), 'YYYY-MM-DD') || ':' || LPAD(nextval('delivery_note_seq')::TEXT, 4, '0')),
 	collected_by_id uuid REFERENCES parties(id) ON DELETE RESTRICT,
 	delivered_by_id uuid REFERENCES staff(id) ON DELETE RESTRICT,
+	received_by VARCHAR(255),
 	delivered_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 	notes TEXT,
 	created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

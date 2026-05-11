@@ -46,7 +46,7 @@ type Application struct {
 }
 
 func NewApplication() (*Application, error) {
-	logger := log.New(os.Stdout, "", log.Ldate|log.Ltime|log.Lshortfile)
+	logger := log.New(os.Stdout, "", log.Ldate|log.Ltime|log.Llongfile)
 
 	env := os.Getenv("APP_ENV")
 	if env == "" {
@@ -99,9 +99,6 @@ func NewApplication() (*Application, error) {
 	messagingService := sms.NewMessagingService(manifestItemRepository)
 	smsHandler := sms.NewSmsHandler(logger, messagingService)
 
-	deliveryNoteRepository := delivery_note.NewPostgresDeliveryNoteRepository(db, goodsDescriptionRepository, manifestItemRepository)
-	deliveryNoteHandler := delivery_note.NewDeliveryNoteHandler(logger, deliveryNoteRepository)
-
 	authRepository := auth.NewPostgresAuthRepository(db)
 	authService := auth.NewAuthService(db, authRepository, messagingService)
 	authHandler := auth.NewAuthHandler(logger, authService)
@@ -114,6 +111,15 @@ func NewApplication() (*Application, error) {
 
 	permissionRepository := permission2.NewPostgresPermissionRepository(db)
 	permissionHandler := permission2.NewPermissionHandler(logger, permissionRepository)
+
+	deliveryNoteRepository := delivery_note.NewPostgresDeliveryNoteRepository(db, goodsDescriptionRepository, manifestItemRepository)
+	deliveryNoteHandler := delivery_note.NewDeliveryNoteHandler(
+		logger,
+		deliveryNoteRepository,
+		partyRepository,
+		goodsDescriptionRepository,
+		staffRepository,
+	)
 
 	app := &Application{
 		Logger:                  logger,

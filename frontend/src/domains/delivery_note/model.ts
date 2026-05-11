@@ -2,12 +2,15 @@ export type CreateDeliveryNoteRequest = {
 	manifest_item_id: string;
 	collected_by_id: string | null;
 	delivered_by_id: string | null;
+	received_by: string | null;
 	delivered_at: string;
 	notes: string | null;
-	items: {
-		goods_description_id: string;
-		quantity_delivered: number;
-	}[];
+	items: DeliveryNoteItemInput[];
+};
+
+export type DeliveryNoteItemInput = {
+	goods_description_id: string;
+	quantity_delivered: number;
 };
 
 export type DeliveryNoteItem = {
@@ -23,6 +26,7 @@ export type DeliveryNoteResponse = {
 	name: string;
 	collected_by_id: string | null;
 	delivered_by_id: string | null;
+	received_by: string | null;
 	delivered_at: string;
 	notes: string | null;
 	items?: DeliveryNoteItem[];

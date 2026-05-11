@@ -9,20 +9,29 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/douglaswangome/choice_shipping/backend/internal/domains/goods_description"
+	"github.com/douglaswangome/choice_shipping/backend/internal/domains/party"
+	"github.com/douglaswangome/choice_shipping/backend/internal/domains/staff"
 	"github.com/douglaswangome/choice_shipping/backend/internal/utils"
 	"github.com/douglaswangome/choice_shipping/backend/internal/utils/query_params"
 	"github.com/google/uuid"
 )
 
 type Handler struct {
-	Logger *log.Logger
-	Repo   Repository
+	Logger        *log.Logger
+	Repo          Repository
+	PartyRepo     party.Repository
+	GoodsDescRepo goods_description.Repository
+	StaffRepo     staff.Repository
 }
 
-func NewDeliveryNoteHandler(logger *log.Logger, repo Repository) *Handler {
+func NewDeliveryNoteHandler(logger *log.Logger, repo Repository, partyRepo party.Repository, goodsDescRepo goods_description.Repository, staffRepo staff.Repository) *Handler {
 	return &Handler{
-		Logger: logger,
-		Repo:   repo,
+		Logger:        logger,
+		Repo:          repo,
+		PartyRepo:     partyRepo,
+		GoodsDescRepo: goodsDescRepo,
+		StaffRepo:     staffRepo,
 	}
 }
 
@@ -34,6 +43,7 @@ func toDeliveryNoteResponse(note *DeliveryNote, items []DeliveryNoteItem) *Respo
 		DeliveredBy:    note.DeliveredBy,
 		DeliveredByID:  note.DeliveredByID,
 		CollectedByID:  note.CollectedByID,
+		ReceivedBy:     note.ReceivedBy,
 		IsCollection:   note.IsCollection(),
 		DeliveredAt:    note.DeliveredAt,
 		Notes:          note.Notes,
@@ -115,14 +125,19 @@ func (h *Handler) HandleExportDeliveryNotes(w http.ResponseWriter, r *http.Reque
 
 	query := query_params.ReadQueryParams(r, "manifest_id", "manifest_item_id", "delivered_by", "delivered_at", "created_at")
 
-	notes, err := h.loadDeliveryNotesForExport(r, body.IDs, query)
+	notes, allItems, err := h.loadDeliveryNotesForExport(r, body.IDs, query)
 	if err != nil {
 		h.Logger.Println("Error loading delivery notes for export:", err)
 		_ = utils.WriteJson(w, http.StatusInternalServerError, utils.Envelope{"error": "failed to load delivery notes"})
 		return
 	}
 
-	reportRows := h.buildDeliveryNoteReportRows(notes)
+	reportRows, err := h.buildDeliveryNoteReportRows(notes, allItems)
+	if err != nil {
+		h.Logger.Println("Error building report rows:", err)
+		_ = utils.WriteJson(w, http.StatusInternalServerError, utils.Envelope{"error": "failed to build report"})
+		return
+	}
 
 	pdfBytes, err := GenerateDeliveryNotesReport(body.Subtitle, reportRows)
 	if err != nil {
@@ -138,20 +153,90 @@ func (h *Handler) HandleExportDeliveryNotes(w http.ResponseWriter, r *http.Reque
 	_, _ = w.Write(pdfBytes)
 }
 
-func (h *Handler) HandleDeleteDeliveryNote(w http.ResponseWriter, r *http.Request) {
-	id, err := utils.ReadIDParam(r)
-	if err != nil || !id.IsUUID {
-		_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": "invalid delivery note ID"})
-		return
+func (h *Handler) loadDeliveryNotesForExport(r *http.Request, ids []uuid.UUID, query query_params.QueryParams) ([]*DeliveryNote, [][]DeliveryNoteItem, error) {
+	if len(ids) == 0 {
+		notes, _, err := h.Repo.ListDeliveryNotes(query)
+		if err != nil {
+			return nil, nil, err
+		}
+		allItems := make([][]DeliveryNoteItem, 0, len(notes))
+		for _, note := range notes {
+			_, items, err := h.Repo.GetDeliveryNoteByID(r.Context(), note.ID)
+			if err != nil {
+				return nil, nil, err
+			}
+			allItems = append(allItems, items)
+		}
+		return notes, allItems, nil
 	}
 
-	if err := h.Repo.DeleteDeliveryNote(r.Context(), id.UUIDValue); err != nil {
-		h.Logger.Println("Error deleting delivery note:", err)
-		_ = utils.WriteJson(w, http.StatusInternalServerError, utils.Envelope{"error": "failed to delete delivery note"})
-		return
+	notes := make([]*DeliveryNote, 0, len(ids))
+	allItems := make([][]DeliveryNoteItem, 0, len(ids))
+	for _, id := range ids {
+		note, items, err := h.Repo.GetDeliveryNoteByID(r.Context(), id)
+		if err != nil {
+			return nil, nil, err
+		}
+		notes = append(notes, note)
+		allItems = append(allItems, items)
 	}
 
-	_ = utils.WriteJson(w, http.StatusOK, utils.Envelope{"message": "delivery note deleted"})
+	return notes, allItems, nil
+}
+
+func (h *Handler) buildDeliveryNoteReportRows(notes []*DeliveryNote, allItems [][]DeliveryNoteItem) ([]*ReportRow, error) {
+	rows := make([]*ReportRow, 0, len(notes))
+
+	for i, note := range notes {
+		row := &ReportRow{
+			Name:        note.Name,
+			DeliveredBy: note.DeliveredBy,
+			DeliveredAt: note.DeliveredAt,
+			Notes:       note.Notes,
+			ReceivedBy:  note.ReceivedBy,
+		}
+
+		// fetch consignee party
+		if note.CollectedByID != nil {
+			party, err := h.PartyRepo.GetPartyByID(*note.CollectedByID)
+			if err != nil {
+				return nil, fmt.Errorf("failed to get consignee party: %w", err)
+			}
+			row.ConsigneeName = party.Name
+			row.ConsigneePhone = party.Phone
+			row.IsCollection = true
+		}
+
+		// fetch delivered by staff
+		if note.DeliveredByID != nil {
+			staff, err := h.StaffRepo.GetStaffByID(*note.DeliveredByID)
+			if err != nil {
+				return nil, fmt.Errorf("failed to get staff: %w", err)
+			}
+			row.DeliveredBy = staff.Name
+			row.DeliveredByPhone = staff.Phone
+		}
+
+		// map items — need goods description for name and unit
+		items := allItems[i]
+		reportItems := make([]ItemReportRow, 0, len(items))
+		for _, item := range items {
+			gd, err := h.GoodsDescRepo.GetGoodsDescriptionByID(item.GoodsDescriptionID)
+			if err != nil {
+				return nil, fmt.Errorf("failed to get goods description: %w", err)
+			}
+			reportItems = append(reportItems, ItemReportRow{
+				ItemName:          gd.Name,
+				Quantity:          item.QuantityDelivered,
+				UnitOfMeasureCode: gd.UnitOfMeasureCode,
+			})
+		}
+		row.Items = reportItems
+
+		rows = append(rows, row)
+	}
+
+	return rows, nil
 }
 
 func (h *Handler) getDeliveryNoteByIDParam(w http.ResponseWriter, r *http.Request) (*DeliveryNote, []DeliveryNoteItem, error) {
@@ -179,36 +264,4 @@ func (h *Handler) getDeliveryNoteByIDParam(w http.ResponseWriter, r *http.Reques
 	}
 
 	return note, items, nil
-}
-
-func (h *Handler) loadDeliveryNotesForExport(r *http.Request, ids []uuid.UUID, query query_params.QueryParams) ([]*DeliveryNote, error) {
-	if len(ids) == 0 {
-		notes, _, err := h.Repo.ListDeliveryNotes(query)
-		return notes, err
-	}
-
-	notes := make([]*DeliveryNote, 0, len(ids))
-	for _, id := range ids {
-		note, _, err := h.Repo.GetDeliveryNoteByID(r.Context(), id)
-		if err != nil {
-			h.Logger.Println("Error getting delivery note by ID:", err)
-			return nil, err
-		}
-		notes = append(notes, note)
-	}
-
-	return notes, nil
-}
-
-func (h *Handler) buildDeliveryNoteReportRows(notes []*DeliveryNote) []*ReportRow {
-	rows := make([]*ReportRow, 0, len(notes))
-	for _, note := range notes {
-		rows = append(rows, &ReportRow{
-			Name:        note.Name,
-			DeliveredBy: note.DeliveredBy,
-			DeliveredAt: note.DeliveredAt,
-			Notes:       note.Notes,
-		})
-	}
-	return rows
 }

@@ -179,3 +179,7 @@ func TableRow(colSizes []int, values []string, stripe bool) core.Row {
 	r.Add(cols...)
 	return r
 }
+
+func AddPageBreak(m core.Maroto) {
+	m.AddPages()
+}

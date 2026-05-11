@@ -96,6 +96,7 @@ type ConfirmPasswordResetRequest struct {
 type Repository interface {
 	CreateStaff(tx *sql.Tx, name, phone string) (uuid.UUID, error)
 	CreateAuth(tx *sql.Tx, staffID, roleID uuid.UUID, username, hashedPassword string) error
+	ListUsernames() ([]string, error)
 	GetAuthByID(id uuid.UUID) (*Info, error)
 	GetAuthByUsernameOrPhone(login string) (*Info, error)
 	UpdatePassword(tx *sql.Tx, authID uuid.UUID, hashedPassword string) error

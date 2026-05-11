@@ -8,7 +8,7 @@ import {
 	Divider,
 	Group,
 	NumberFormatter,
-	ScrollArea,
+	ScrollArea, SimpleGrid,
 	Stack,
 	Table,
 	Text,
@@ -16,7 +16,7 @@ import {
 } from '@mantine/core';
 import {
 	ArrowCounterClockwiseIcon,
-	CheckCircleIcon,
+	CheckCircleIcon, FilesIcon,
 	PackageIcon,
 	WarningCircleIcon,
 } from '@phosphor-icons/react';
@@ -27,6 +27,7 @@ import type {
 } from '@/domains/manifest/model.ts';
 import { useCreateManifest } from '@/domains/manifest/mutations.ts';
 import { queryClient } from '@/shared/lib/queryClient.ts';
+import { useNavigate } from '@tanstack/react-router';
 
 type ManifestReviewProps = {
 	pages: ManifestPageData[];
@@ -35,6 +36,7 @@ type ManifestReviewProps = {
 }
 
 export function ManifestReview({ pages, doneEvent, onReset }: ManifestReviewProps) {
+	const navigate = useNavigate();
 	const createManifest = useCreateManifest();
 	const [submitting, setSubmitting] = useState(false);
 	const [submitted, setSubmitted] = useState(false);
@@ -51,7 +53,7 @@ export function ManifestReview({ pages, doneEvent, onReset }: ManifestReviewProp
 			{
 				onSuccess: () => {
 					setSubmitted(true)
-					queryClient.invalidateQueries({ refetchType: "all" })
+					queryClient.invalidateQueries()
 				},
 				onSettled: () => setSubmitting(false) }
 		)
@@ -69,13 +71,22 @@ export function ManifestReview({ pages, doneEvent, onReset }: ManifestReviewProp
 						{allItems.length} item{allItems.length !== 1 ? 's' : ''} have been saved to the database.
 					</Text>
 				</Stack>
-				<Button
-					variant="light"
-					leftSection={<ArrowCounterClockwiseIcon size={16} />}
-					onClick={onReset}
-				>
-					Upload another manifest
-				</Button>
+				<SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
+					<Button
+						variant="light"
+						leftSection={<ArrowCounterClockwiseIcon size={16} />}
+						onClick={onReset}
+					>
+						Upload another manifest
+					</Button>
+					<Button
+						variant={"default"}
+						leftSection={<FilesIcon size={16} />}
+						onClick={() => navigate({ to: "/manifests" }) }
+					>
+						Back to Manifests
+					</Button>
+				</SimpleGrid>
 			</Stack>
 		);
 	}

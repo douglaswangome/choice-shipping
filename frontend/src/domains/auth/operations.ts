@@ -1,49 +1,62 @@
 import type {
-	ChangePasswordRequest,
-	ConfirmPasswordResetRequest,
-	LoginRequest,
-	LoginResponse,
-	MeResponse,
-	RegisterRequest,
-	RegisterResponse,
-	RequestPasswordResetRequest,
-	VerifyResetCodeRequest,
-} from '@/domains/auth/model.ts';
-import { api } from '@/shared/lib/api.ts';
+  ChangePasswordRequest,
+  ConfirmPasswordResetRequest,
+  LoginRequest,
+  LoginResponse,
+  MeResponse,
+  RegisterRequest,
+  RegisterResponse,
+  RequestPasswordResetRequest,
+  UsernamesResponse,
+  VerifyResetCodeRequest,
+} from "@/domains/auth/model.ts";
+import { api } from "@/shared/lib/api.ts";
 
 export const OPERATIONS = {
-	me: async (): Promise<MeResponse> => {
-		const res = await api.get<{ auth: MeResponse }>('/auth/me');
-		return res.data.auth;
-	},
+  me: async (): Promise<MeResponse> => {
+    const res = await api.get<{ auth: MeResponse }>("/auth/me");
+    return res.data.auth;
+  },
 
-	login: async (payload: LoginRequest): Promise<LoginResponse> => {
-		const res = await api.post<LoginResponse>('/auth/login', payload);
-		return res.data;
-	},
+  usernames: async (): Promise<string[]> => {
+    const res = await api.get<UsernamesResponse>("/auth/usernames");
+    return res.data.usernames;
+  },
 
-	logout: async (): Promise<void> => {
-		await api.post('/auth/logout');
-	},
+  login: async (payload: LoginRequest): Promise<LoginResponse> => {
+    const res = await api.post<LoginResponse>("/auth/login", payload);
+    return res.data;
+  },
 
-	register: async (payload: RegisterRequest): Promise<RegisterResponse> => {
-		const res = await api.post<{ staff: RegisterResponse }>('/auth/register', payload);
-		return res.data.staff;
-	},
+  logout: async (): Promise<void> => {
+    await api.post("/auth/logout");
+  },
 
-	changePassword: async (payload: ChangePasswordRequest): Promise<void> => {
-		await api.post('/auth/change-password', payload);
-	},
+  register: async (payload: RegisterRequest): Promise<RegisterResponse> => {
+    const res = await api.post<{ staff: RegisterResponse }>(
+      "/auth/register",
+      payload,
+    );
+    return res.data.staff;
+  },
 
-	requestPasswordReset: async (payload: RequestPasswordResetRequest): Promise<void> => {
-		await api.post('/auth/reset-password', payload);
-	},
+  changePassword: async (payload: ChangePasswordRequest): Promise<void> => {
+    await api.post("/auth/change-password", payload);
+  },
 
-	verifyResetCode: async (payload: VerifyResetCodeRequest): Promise<void> => {
-		await api.post('/auth/reset-password/verify', payload);
-	},
+  requestPasswordReset: async (
+    payload: RequestPasswordResetRequest,
+  ): Promise<void> => {
+    await api.post("/auth/reset-password", payload);
+  },
 
-	resetPassword: async (payload: ConfirmPasswordResetRequest): Promise<void> => {
-		await api.post('/auth/reset-password/confirm', payload);
-	},
+  verifyResetCode: async (payload: VerifyResetCodeRequest): Promise<void> => {
+    await api.post("/auth/reset-password/verify", payload);
+  },
+
+  resetPassword: async (
+    payload: ConfirmPasswordResetRequest,
+  ): Promise<void> => {
+    await api.post("/auth/reset-password/confirm", payload);
+  },
 };

@@ -8,10 +8,11 @@ import {
 	Modal,
 	NumberInput,
 	Select,
+	SimpleGrid,
 	Stack,
 	Table,
 	Text,
-	Textarea,
+	Textarea, TextInput,
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useMemo } from 'react';
@@ -19,16 +20,15 @@ import { useCreateDeliveryNote } from '@/domains/delivery_note/mutations.ts';
 import { usePartyContext } from '@/domains/party/context.tsx';
 import { toOptions } from '@/utils/toOptions.ts';
 import { useStaffContext } from '@/domains/staff/context.tsx';
-
-type DeliveryNoteItemInput = {
-	goods_description_id: string;
-	quantity_delivered: number;
-};
+import type { DeliveryNoteItemInput } from '@/domains/delivery_note/model.ts';
+import { PhoneInput } from '@/components/PhoneInput.tsx';
 
 type FormValues = {
 	manifest_item_id: string;
 	delivered_by_id: string;
 	collected_by_id: string;
+	received_by_name: string;  // ← split
+	received_by_phone: string; // ← split
 	delivered_at: string;
 	notes: string;
 	quantities: Record<string, number>;
@@ -75,29 +75,33 @@ export function CreateModal({ manifest_id, opened, onClose, item, goods }: Props
 			manifest_item_id: item.id,
 			delivered_by_id: '',
 			collected_by_id: '',
+			received_by_name: '',
+			received_by_phone: '',
 			delivered_at: new Date().toISOString(),
 			notes: '',
 			quantities: Object.fromEntries(goods.map((gd) => [gd.id, 0])),
 		},
 		validate: {
-			collected_by_id: (value, values) => {
-				if (!value && !values.delivered_by_id) {
-					return 'Either collected by or delivered by is required';
-				}
+			delivered_by_id: (value, values) => {
+				const filled = [value, values.collected_by_id, values.received_by_name].filter(Boolean);
+				if (filled.length === 0) return "One of delivered by, collected by, or received by is required";
+				if (filled.length > 1) return "Only one of delivered by, collected by, or received by can be set";
 				return null;
 			},
-			delivered_by_id: (value, values) => {
-				if (!value && !values.collected_by_id) {
-					return 'Either collected by or delivered by is required';
-				}
-				if (value && values.collected_by_id) {
-					return 'Only one of collected by or delivered by can be set';
-				}
+			collected_by_id: (value, values) => {
+				const filled = [value, values.delivered_by_id, values.received_by_name].filter(Boolean);
+				if (filled.length > 1) return "Only one of delivered by, collected by, or received by can be set";
+				return null;
+			},
+			received_by_name: (value, values) => {
+				const filled = [value, values.delivered_by_id, values.collected_by_id].filter(Boolean);
+				if (filled.length > 1) return "Only one of delivered by, collected by, or received by can be set";
+				if (!value && values.received_by_phone) return "Name is required when phone is provided";
 				return null;
 			},
 			quantities: (value) => {
 				const hasAny = Object.values(value).some((q) => q > 0);
-				return hasAny ? null : 'At least one item must have a quantity greater than 0';
+				return hasAny ? null : "At least one item must have a quantity greater than 0";
 			},
 		},
 		onSubmitPreventDefault: 'always',
@@ -120,18 +124,23 @@ export function CreateModal({ manifest_id, opened, onClose, item, goods }: Props
 			quantity_delivered,
 		}));
 
+		const received_by = values.received_by_name
+			? values.received_by_phone
+				? `${values.received_by_name} (${values.received_by_phone})`
+				: values.received_by_name
+			: null;
+
 		createDeliveryNote.mutate(
 			{
 				manifest_item_id: values.manifest_item_id,
 				delivered_by_id: values.delivered_by_id || null,
 				collected_by_id: values.collected_by_id || null,
+				received_by,
 				delivered_at: values.delivered_at,
 				notes: values.notes.trim() || null,
 				items,
 			},
-			{
-				onSuccess: handleClose,
-			}
+			{ onSuccess: handleClose }
 		);
 	}
 
@@ -176,6 +185,21 @@ export function CreateModal({ manifest_id, opened, onClose, item, goods }: Props
 						key={form.key("delivered_by_id")}
 						{...form.getInputProps("delivered_by_id")}
 					/>
+
+					<SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
+						<TextInput
+							label="Received By (Name)"
+							placeholder="Full name"
+							key={form.key("received_by_name")}
+							{...form.getInputProps("received_by_name")}
+						/>
+						<PhoneInput
+							label="Received By (Phone)"
+							placeholder="+254..."
+							key={form.key("received_by_phone")}
+							{...form.getInputProps("received_by_phone")}
+						/>
+					</SimpleGrid>
 
 					<Table withColumnBorders withTableBorder highlightOnHover>
 						<Table.Thead>

@@ -83,6 +83,7 @@ func SetupRoutes(application *app.Application) *chi.Mux {
 		r.Use(application.AuthHandler.AuthMiddleware)
 		r.Post("/auth/logout", application.AuthHandler.HandleLogout)
 		r.Post("/auth/change-password", application.AuthHandler.HandleChangePassword)
+		r.Get("/auth/usernames", application.AuthHandler.HandleListUsernames)
 		r.Get("/auth/me", application.AuthHandler.HandleMe)
 	})
 

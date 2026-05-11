@@ -16,6 +16,7 @@ type DeliveryNote struct {
 	DeliveredBy    string     `json:"delivered_by"`
 	DeliveredByID  *uuid.UUID `json:"delivered_by_id"` // set if our staff delivered
 	CollectedByID  *uuid.UUID `json:"collected_by_id"` // set if consignee collected — must be a party
+	ReceivedBy     *string    `json:"received_by"`     // set if consignee sent someone to collect
 	DeliveredAt    time.Time  `json:"delivered_at"`
 	Notes          *string    `json:"notes"`
 	CreatedAt      time.Time  `json:"created_at"`
@@ -51,6 +52,7 @@ type CreateDeliveryNoteRequest struct {
 	DeliveredBy    string                          `json:"delivered_by"`
 	DeliveredByID  *uuid.UUID                      `json:"delivered_by_id"` // nil if collection
 	CollectedByID  *uuid.UUID                      `json:"collected_by_id"` // nil if delivery — must be consignee party
+	ReceivedBy     *string                         `json:"received_by"`     // nil unless consignee sent someone
 	DeliveredAt    time.Time                       `json:"delivered_at"`
 	Notes          *string                         `json:"notes"`
 	Items          []CreateDeliveryNoteItemRequest `json:"items"`
@@ -63,6 +65,7 @@ type Response struct {
 	DeliveredBy    string             `json:"delivered_by"`
 	DeliveredByID  *uuid.UUID         `json:"delivered_by_id"`
 	CollectedByID  *uuid.UUID         `json:"collected_by_id"`
+	ReceivedBy     *string            `json:"received_by"`
 	IsCollection   bool               `json:"is_collection"`
 	DeliveredAt    time.Time          `json:"delivered_at"`
 	Notes          *string            `json:"notes"`
@@ -78,6 +81,7 @@ type ReportRow struct {
 	ConsigneePhone   string          `json:"consignee_phone"`
 	DeliveredBy      string          `json:"delivered_by"`
 	DeliveredByPhone string          `json:"delivered_by_phone"`
+	ReceivedBy       *string         `json:"received_by"`
 	DeliveredAt      time.Time       `json:"delivered_at"`
 	Notes            *string         `json:"notes"`
 	Items            []ItemReportRow `json:"items"`
