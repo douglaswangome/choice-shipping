@@ -1,5 +1,5 @@
 import type { GoodsDescription } from '@/domains/goods_description/model.ts';
-import { Card } from '@mantine/core';
+import { Card, Stack, Text } from '@mantine/core';
 import { useManifestItemContext } from '@/domains/manifest_item/context.tsx';
 import { LoadingContainer } from '@/components/LoadingContainer.tsx';
 import { useManifestContext } from '@/domains/manifest/context.tsx';
@@ -22,14 +22,17 @@ export function ROCard({ goodsDescription }: Props) {
 
 	return (
 		<Card withBorder radius="md" p="lg">
-			<Field
-				label="Manifest Item"
-				value={`${item.hbl} (${manifest.name})`}
-			/>
-			<Field label="Name" value={goodsDescription.name} />
-			<Field label="Quantity" value={goodsDescription.quantity} />
-			<Field label="Unit of Measure" value={goodsDescription.unit_of_measure_code} />
-			<Field label="Delivered Quantity" value={goodsDescription.delivered_quantity} />
+			<Stack gap="sm">
+				<Text size="sm" fw={600}>Goods Description</Text>
+				<Field
+					label="Manifest Item"
+					value={`${item.hbl} (${manifest.name})`}
+				/>
+				<Field label="Name" value={goodsDescription.name} />
+				<Field label="Quantity" value={goodsDescription.quantity} />
+				<Field label="Unit of Measure" value={goodsDescription.unit_of_measure_code} />
+				<Field label="Delivered Quantity" value={goodsDescription.delivered_quantity} />
+			</Stack>
 		</Card>
 	);
 }

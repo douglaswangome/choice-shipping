@@ -97,7 +97,16 @@ func (repo *PostgresRoleRepository) ListRoles(query query_params.QueryParams) ([
 	allowed := map[string]bool{"id": true, "name": true, "created_at": true}
 	b := query_params.NewQueryBuilder(
 		"roles",
-		"id, name, description, created_at, updated_at",
+		`id, name, description, created_at, updated_at,
+		COALESCE(
+			(
+				SELECT JSON_AGG(JSON_BUILD_OBJECT('id', p.id, 'table_name', p.table_name, 'action', p.action))
+				FROM role_permissions rp
+				JOIN permissions p ON p.id = rp.permission_id
+				WHERE rp.role_id = roles.id
+			),
+			'[]'
+		) AS permissions`,
 		query,
 		allowed,
 		"created_at DESC",
@@ -110,8 +119,7 @@ func (repo *PostgresRoleRepository) ListRoles(query query_params.QueryParams) ([
 		return nil, 0, err
 	}
 
-	// List uses a simpler scan — permissions loaded separately if needed
-	roles, err := database.QueryRows(repo.Database, b.DataQuery(), scanRoles, b.DataArgs()...)
+	roles, err := database.QueryRows(repo.Database, b.DataQuery(), scanRoleRowsWithPermissions, b.DataArgs()...)
 	if err != nil {
 		return nil, 0, err
 	}

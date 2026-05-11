@@ -2,7 +2,7 @@ import { createRoute } from "@tanstack/react-router";
 import { routes } from "@/domains/delivery_note/routes/index.tsx";
 import { useGetDeliveryNoteByID } from "@/domains/delivery_note/mutations.ts";
 import { DomainView } from "@/components/DomainView.tsx";
-import { ROTable } from "@/domains/delivery_note/components/ROTable.tsx";
+import { ROCard } from "@/domains/delivery_note/components/ROCard.tsx";
 import { OPERATIONS } from "@/domains/delivery_note/operations.ts";
 
 export const viewRoute = createRoute({
@@ -21,7 +21,7 @@ export function View() {
       name={"Delivery Note"}
       isLoading={getDeliveryNoteByID.isLoading}
       isError={getDeliveryNoteByID.isError}
-      renderTable={(note) => <ROTable deliveryNote={note} />}
+      renderTable={(note) => <ROCard deliveryNote={note} />}
       onExport={(ids, filters) => OPERATIONS.download(ids, filters, "")}
     />
   );

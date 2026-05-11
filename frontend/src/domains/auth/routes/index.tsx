@@ -9,6 +9,7 @@ import { RegisterPage } from '@/domains/auth/pages/Register.tsx';
 import { ResetPasswordPage } from '@/domains/auth/pages/ResetPassword.tsx';
 import { VerifyResetCodePage } from '@/domains/auth/pages/VerifyResetCode.tsx';
 import { ForgotPasswordPage } from '@/domains/auth/pages/ForgotPassword.tsx';
+import { ProfilePage } from '@/domains/auth/pages/Profile.tsx';
 
 type AuthSearchParams = {
 	phone: string;
@@ -67,6 +68,12 @@ export const changePasswordRoute = createRoute({
 	component: ChangePasswordPage,
 });
 
+export const profileRoute = createRoute({
+	getParentRoute: () => protectedRoute,
+	path: '/profile',
+	component: ProfilePage,
+});
+
 export const registerRoute = createRoute({
 	getParentRoute: () => adminRoute,
 	path: '/auth/register',
@@ -79,3 +86,4 @@ export const publicAuthRouteTree = authRoute.addChildren([
 	verifyResetCodeRoute,
 	resetPasswordRoute,
 ]);
+

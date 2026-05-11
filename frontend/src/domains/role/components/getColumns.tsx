@@ -2,7 +2,7 @@ import type { Role } from '@/domains/role/model.ts';
 import type { ColumnDef } from '@tanstack/react-table';
 import type { ReactNode } from 'react';
 import { ActionIcon, Badge, Group, Menu, Text } from '@mantine/core';
-import { DotsThreeIcon } from '@phosphor-icons/react';
+import { DotsSixIcon } from '@phosphor-icons/react';
 
 type Props = {
 	onView: (role: Role) => void;
@@ -56,7 +56,7 @@ export function getColumns({ onView, menuActions }: Props): ColumnDef<Role>[] {
 					<Menu withinPortal position="bottom-end" shadow="sm">
 						<Menu.Target>
 							<ActionIcon variant="subtle" color="gray">
-								<DotsThreeIcon size={18} weight="bold" />
+								<DotsSixIcon size={16} />
 							</ActionIcon>
 						</Menu.Target>
 						<Menu.Dropdown>{menuActions(row.original)}</Menu.Dropdown>

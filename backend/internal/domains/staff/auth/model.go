@@ -22,6 +22,7 @@ type Info struct {
 	ID                 uuid.UUID
 	StaffID            uuid.UUID
 	RoleID             uuid.UUID
+	RoleName           string
 	Username           string
 	IsActive           bool
 	MustChangePassword bool

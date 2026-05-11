@@ -7,6 +7,7 @@ import {
   publicAuthRouteTree,
   changePasswordRoute,
   registerRoute,
+  profileRoute,
 } from "@/domains/auth/routes/index.tsx";
 import { route as dashboardRoute } from "@/domains/dashboard/routes/index.tsx"
 import { routeTree as partyRouteTree } from "@/domains/party/routes/index.tsx";
@@ -19,15 +20,21 @@ import { routeTree as staffRouteTree } from "@/domains/staff/routes/index.tsx";
 import { routeTree as roleRouteTree } from "@/domains/role/routes/index.tsx";
 import { PermissionProvider } from '@/domains/permission/context.tsx';
 import { AuthProvider } from '@/domains/auth/context.tsx';
+import { StaffProvider } from '@/domains/staff/context.tsx';
+import { RoleProvider } from '@/domains/role/context.tsx';
 
 export const rootRoute = createRootRouteWithContext<{
   queryClient: QueryClient;
 }>()({
   component: () => (
     <AuthProvider>
-      <PermissionProvider>
-        <Outlet />
-      </PermissionProvider>
+      <StaffProvider filters={{}}>
+        <RoleProvider filters={{}}>
+          <PermissionProvider>
+            <Outlet />
+          </PermissionProvider>
+        </RoleProvider>
+      </StaffProvider>
     </AuthProvider>
   ),
 });
@@ -37,6 +44,7 @@ const adminTree = adminRoute.addChildren([registerRoute]);
 const protectedDomainTree = protectedRoute.addChildren([
   dashboardRoute,
   changePasswordRoute,
+  profileRoute,
   partyRouteTree,
   destPortRouteTree,
   goodsDescriptionRouteTree,

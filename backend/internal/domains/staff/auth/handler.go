@@ -256,12 +256,18 @@ func (h *Handler) HandleMe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	permissions := record.Permissions
+	if permissions == nil {
+		permissions = []string{}
+	}
+
 	_ = utils.WriteJson(w, http.StatusOK, utils.Envelope{"auth": map[string]any{
 		"id":                   record.ID,
 		"staff_id":             record.StaffID,
 		"username":             record.Username,
+		"role":                 record.RoleName,
 		"role_id":              record.RoleID,
-		"permissions":          record.Permissions,
+		"permissions":          permissions,
 		"must_change_password": record.MustChangePassword,
 	}})
 }

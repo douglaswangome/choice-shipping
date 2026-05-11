@@ -22,15 +22,18 @@ export function ROCard({ role }: Props) {
 	return (
 		<Stack>
 			<Card withBorder radius="md" p="lg">
-				<Field label="Name" value={role.name} />
-				<Field
-					label="Description"
-					value={
-						<Text size="sm" c={role.description ? undefined : 'dimmed'}>
-							{role.description || '—'}
-						</Text>
-					}
-				/>
+				<Stack gap="sm">
+					<Text size="sm" fw={600}>Role Details</Text>
+					<Field label="Name" value={role.name} />
+					<Field
+						label="Description"
+						value={
+							<Text size="sm" c={role.description ? undefined : 'dimmed'}>
+								{role.description || '—'}
+							</Text>
+						}
+					/>
+				</Stack>
 			</Card>
 
 			<Card withBorder radius="md" p="lg">

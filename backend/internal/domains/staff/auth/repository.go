@@ -99,23 +99,24 @@ func (repo *PostgresAuthRepository) GetAuthByUsernameOrPhone(login string) (*Inf
 	r := &Info{}
 	var permissionsJSON []byte
 	err := repo.Database.QueryRow(`
-		SELECT
-			a.id, a.staff_id, a.role_id, a.username,
-			a.is_active, a.must_change_password,
-			COALESCE(
-				JSON_AGG(p.table_name || ':' || p.action)
-				FILTER (WHERE p.id IS NOT NULL),
-				'[]'
-			) AS permissions
-		FROM auth a
-		JOIN staff s ON s.id = a.staff_id
-		LEFT JOIN role_permissions rp ON rp.role_id = a.role_id
-		LEFT JOIN permissions p ON p.id = rp.permission_id
-		WHERE a.username = $1 OR s.phone = $1
-		GROUP BY a.id
-		LIMIT 1
-	`, login).Scan(
-		&r.ID, &r.StaffID, &r.RoleID, &r.Username,
+ 		SELECT
+			a.id, a.staff_id, a.role_id, r.name, a.username,
+ 			a.is_active, a.must_change_password,
+ 			COALESCE(
+				JSON_AGG(DISTINCT p.table_name || ':' || p.action)
+ 				FILTER (WHERE p.id IS NOT NULL),
+ 				'[]'
+ 			) AS permissions
+ 		FROM auth a
+ 		JOIN staff s ON s.id = a.staff_id
+		LEFT JOIN roles r ON r.id = a.role_id
+ 		LEFT JOIN role_permissions rp ON rp.role_id = a.role_id
+ 		LEFT JOIN permissions p ON p.id = rp.permission_id
+ 		WHERE a.username = $1 OR s.phone = $1
+ 		GROUP BY a.id, r.name
+ 		LIMIT 1
+ 	`, login).Scan(
+		&r.ID, &r.StaffID, &r.RoleID, &r.RoleName, &r.Username,
 		&r.IsActive, &r.MustChangePassword, &permissionsJSON,
 	)
 	if err != nil {
@@ -131,21 +132,22 @@ func (repo *PostgresAuthRepository) GetAuthByID(id uuid.UUID) (*Info, error) {
 	r := &Info{}
 	var permissionsJSON []byte
 	err := repo.Database.QueryRow(`
-		SELECT
-			a.id, a.staff_id, a.role_id, a.username,
-			a.is_active, a.must_change_password,
-			COALESCE(
-				JSON_AGG(p.table_name || ':' || p.action)
-				FILTER (WHERE p.id IS NOT NULL),
-				'[]'
-			) AS permissions
-		FROM auth a
-		LEFT JOIN role_permissions rp ON rp.role_id = a.role_id
-		LEFT JOIN permissions p ON p.id = rp.permission_id
-		WHERE a.id = $1
-		GROUP BY a.id
-	`, id).Scan(
-		&r.ID, &r.StaffID, &r.RoleID, &r.Username,
+ 		SELECT
+			a.id, a.staff_id, a.role_id, r.name, a.username,
+ 			a.is_active, a.must_change_password,
+ 			COALESCE(
+				JSON_AGG(DISTINCT p.table_name || ':' || p.action)
+ 				FILTER (WHERE p.id IS NOT NULL),
+ 				'[]'
+ 			) AS permissions
+ 		FROM auth a
+		LEFT JOIN roles r ON r.id = a.role_id
+ 		LEFT JOIN role_permissions rp ON rp.role_id = a.role_id
+ 		LEFT JOIN permissions p ON p.id = rp.permission_id
+ 		WHERE a.id = $1
+ 		GROUP BY a.id, r.name
+ 	`, id).Scan(
+		&r.ID, &r.StaffID, &r.RoleID, &r.RoleName, &r.Username,
 		&r.IsActive, &r.MustChangePassword, &permissionsJSON,
 	)
 	if err != nil {
