@@ -111,6 +111,22 @@ func (h *Handler) HandleListDeliveryNotes(w http.ResponseWriter, r *http.Request
 	_ = utils.WriteJson(w, http.StatusOK, utils.Envelope{"delivery_notes": response})
 }
 
+func (h *Handler) HandleDeleteDeliveryNote(w http.ResponseWriter, r *http.Request) {
+	id, err := utils.ReadIDParam(r)
+	if err != nil || !id.IsUUID {
+		_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": "invalid delivery note ID"})
+		return
+	}
+
+	if err := h.Repo.DeleteDeliveryNote(r.Context(), id.UUIDValue); err != nil {
+		h.Logger.Println("Error deleting delivery note:", err)
+		_ = utils.WriteJson(w, http.StatusInternalServerError, utils.Envelope{"error": "failed to delete delivery note"})
+		return
+	}
+
+	_ = utils.WriteJson(w, http.StatusOK, utils.Envelope{"message": "delivery note deleted"})
+}
+
 func (h *Handler) HandleExportDeliveryNotes(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		IDs      []uuid.UUID `json:"ids"`
