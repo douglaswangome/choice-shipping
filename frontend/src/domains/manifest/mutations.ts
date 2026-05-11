@@ -29,13 +29,13 @@ export function useCreateManifest() {
 export function useSendSMS(manifest_id: string) {
 	return useMutation({
 		mutationKey: ["sendSMS"],
-		mutationFn: async (payload: SendSMSRequest) => await OPERATIONS.sendSMS(manifest_id, [payload]),
+		mutationFn: async (payload: SendSMSRequest) => await OPERATIONS.sendSMS(manifest_id, payload),
 		onSuccess: async (result) => {
 			toast.success(result.message)
 			await queryClient.invalidateQueries({
 				queryKey: ["manifest_items", "by_manifest", manifest_id],
 			})
 		},
-		onError: (error: string) => toast.error(error),
+		onError: (error: Error) => toast.error(error.message),
 	})
 }

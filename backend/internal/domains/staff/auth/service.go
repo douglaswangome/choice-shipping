@@ -218,10 +218,10 @@ func (s *Service) RequestPasswordReset(phone, ip string) error {
 		"Your Choice Shipping password reset code is: %s. Valid for 10 minutes. Do not share this code.",
 		code,
 	)
-	if err := s.MessagingService.SendMessage(nil, []sms.SMS{{
-		Phone:   phone,
+	if err := s.MessagingService.SendMessage(nil, sms.SMS{
+		Mobile:  phone,
 		Message: message,
-	}}); err != nil {
+	}); err != nil {
 		return fmt.Errorf("failed to send reset code: %w", err)
 	}
 

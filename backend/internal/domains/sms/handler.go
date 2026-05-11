@@ -21,18 +21,21 @@ func NewSmsHandler(logger *log.Logger, service *MessagingService) *Handler {
 }
 
 func (h *Handler) HandleSendSMS(w http.ResponseWriter, r *http.Request) {
-	var payload []SMS
+	r.Body = http.MaxBytesReader(w, r.Body, 1_048_576)
+
+	// ← single SMS not a slice
+	var payload SMS
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 		h.Logger.Println("Error decoding payload:", err)
-		_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": "invalid payload"})
+		_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": "invalid payload format"})
 		return
 	}
 
 	if err := h.Service.SendMessage(r.Context(), payload); err != nil {
-		h.Logger.Println("Error sending SMS:", err)
-		_ = utils.WriteJson(w, http.StatusInternalServerError, utils.Envelope{"error": "failed to send sms"})
+		h.Logger.Printf("SMS Error: %v", err)
+		_ = utils.WriteJson(w, http.StatusInternalServerError, utils.Envelope{"error": err.Error()})
 		return
 	}
 
-	_ = utils.WriteJson(w, http.StatusOK, utils.Envelope{"message": "Message sent successfully"})
+	_ = utils.WriteJson(w, http.StatusOK, utils.Envelope{"message": "SMS sent successfully"})
 }

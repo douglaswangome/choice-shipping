@@ -28,13 +28,23 @@ type Config struct {
 }
 
 var (
-	brandRed  = &props.Color{Red: 215, Green: 0, Blue: 15}
+	// A richer, deeper, more professional "Cardinal" Red (looks premium on screens and prints well)
+	brandRed = &props.Color{Red: 196, Green: 30, Blue: 58}
+
+	// Optional: If you want your borders to be a darker shade of the red instead of gray
+	brandDark = &props.Color{Red: 138, Green: 15, Blue: 36}
+
 	white     = &props.Color{Red: 255, Green: 255, Blue: 255}
 	nearBlack = &props.Color{Red: 30, Green: 30, Blue: 30}
 	midGray   = &props.Color{Red: 110, Green: 110, Blue: 110}
 	lightGray = &props.Color{Red: 170, Green: 170, Blue: 170}
-	stripeBg  = &props.Color{Red: 255, Green: 245, Blue: 246}
-	headerBg  = brandRed
+
+	// A clean, neutral gray specifically for table and box borders
+	borderColor = &props.Color{Red: 200, Green: 200, Blue: 200}
+
+	// Updated to match the new brand red but kept very light
+	stripeBg = &props.Color{Red: 253, Green: 242, Blue: 244}
+	headerBg = brandRed
 )
 
 func NewReport(cfg Config) (core.Maroto, error) {

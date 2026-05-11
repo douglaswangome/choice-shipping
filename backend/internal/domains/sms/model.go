@@ -2,30 +2,36 @@ package sms
 
 import (
 	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
 )
 
 type SMS struct {
 	ManifestItemID uuid.UUID `json:"manifest_item_id"`
-	Phone          string    `json:"phone"`
+	Mobile         string    `json:"mobile"`
 	Message        string    `json:"message"`
 }
 
 type smsMessage struct {
-	Phone   string `json:"phone"`
+	Mobile  string `json:"mobile"`
 	Message string `json:"message"`
 }
 
 type smsPayload struct {
-	APIKey   string       `json:"api_key"`
-	SenderID string       `json:"sender_id"`
-	Messages []smsMessage `json:"messages"`
+	PartnerID string `json:"partnerID"`
+	APIKey    string `json:"apikey"`
+	Mobile    string `json:"mobile"`
+	Message   string `json:"message"`
+	Shortcode string `json:"shortcode"`
+	PassType  string `json:"pass_type"`
 }
 
 type smsResult struct {
-	StatusCode  string          `json:"status_code"`
-	StatusDesc  string          `json:"status_desc"`
-	MessageId   string          `json:"message_id"`
-	Phone       string          `json:"phone"`
-	MessageCost decimal.Decimal `json:"message_cost"`
+	ResponseCode        int    `json:"respose-code"`
+	ResponseDescription string `json:"response-description"`
+	Mobile              string `json:"mobile"`
+	MessageID           string `json:"messageid"`
+	NetworkID           string `json:"networkid"`
+}
+
+type smsResponse struct {
+	Responses []smsResult `json:"responses"`
 }

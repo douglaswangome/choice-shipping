@@ -48,7 +48,7 @@ export const OPERATIONS = {
 		a.click();
 		URL.revokeObjectURL(url);
 	},
-	sendSMS: async function (manifest_id: string, payload: SendSMSRequest[]): Promise<{
+	sendSMS: async function (manifest_id: string, payload: SendSMSRequest): Promise<{
 		manifest_id: string,
 		message: string
 	}> {

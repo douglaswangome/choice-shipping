@@ -5,6 +5,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
+	"log"
 	"net/http"
 	"os"
 
@@ -21,24 +23,23 @@ func NewMessagingService(manifestItemRepo manifest_item.Repository) *MessagingSe
 	}
 }
 
-func (ms *MessagingService) SendMessage(ctx context.Context, smsList []SMS) error {
-	apiKey := os.Getenv("BLESSED_TEXT_API_KEY")
-	senderID := os.Getenv("BLESSED_TEXT_SENDER_ID")
-	baseURL := os.Getenv("BLESSED_TEXT_URL")
+// SendMessage sends a single SMS and updates its status in the DB.
+// Looping over multiple SMS is handled by the caller (frontend).
+func (ms *MessagingService) SendMessage(ctx context.Context, sms SMS) error {
+	apiKey := os.Getenv("TEXT_API_KEY")
+	partnerID := os.Getenv("TEXT_PARTNER_ID")
+	shortcode := os.Getenv("TEXT_SHORTCODE")
+	baseURL := os.Getenv("TEXT_URL")
+	textURL := baseURL + "/sendsms/"
 
-	// Build API payload
-	messages := make([]smsMessage, len(smsList))
-	for i, sms := range smsList {
-		messages[i] = smsMessage{
-			Phone:   sms.Phone,
-			Message: sms.Message,
-		}
-	}
-
+	// ── Build payload ─────────────────────────────────────────────
 	payload := smsPayload{
-		APIKey:   apiKey,
-		SenderID: senderID,
-		Messages: messages,
+		PartnerID: partnerID,
+		APIKey:    apiKey,
+		Mobile:    sms.Mobile,
+		Message:   sms.Message,
+		Shortcode: shortcode,
+		PassType:  "plain",
 	}
 
 	body, err := json.Marshal(payload)
@@ -46,43 +47,52 @@ func (ms *MessagingService) SendMessage(ctx context.Context, smsList []SMS) erro
 		return fmt.Errorf("failed to marshal payload: %w", err)
 	}
 
-	req, err := http.NewRequestWithContext(ctx, "POST", baseURL+"/sendsms", bytes.NewBuffer(body))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, textURL, bytes.NewBuffer(body))
 	if err != nil {
 		return fmt.Errorf("failed to create request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
 
-	resp, err := (&http.Client{}).Do(req)
+	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return fmt.Errorf("failed to send request: %w", err)
 	}
 	defer resp.Body.Close()
 
-	var results []smsResult
-	if err := json.NewDecoder(resp.Body).Decode(&results); err != nil {
+	// ── Log raw response for debugging ───────────────────────────
+	rawBody, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return fmt.Errorf("failed to read response body: %w", err)
+	}
+	log.Printf("Celcom response for %s: %s", sms.Mobile, string(rawBody))
+
+	// ── Decode response ───────────────────────────────────────────
+	var response smsResponse
+	if err := json.Unmarshal(rawBody, &response); err != nil {
 		return fmt.Errorf("failed to decode response: %w", err)
 	}
 
-	// Build phone -> SMS map for quick lookup
-	phoneToSMS := make(map[string]SMS, len(smsList))
-	for _, sms := range smsList {
-		phoneToSMS[sms.Phone] = sms
+	if len(response.Responses) == 0 {
+		return fmt.Errorf("celcom returned empty responses for %s", sms.Mobile)
 	}
 
-	for _, result := range results {
-		sms, ok := phoneToSMS[result.Phone]
-		if !ok {
-			continue
-		}
+	result := response.Responses[0]
 
-		status := "failed"
-		if result.StatusCode == "1000" {
-			status = "sent"
-		}
+	// ── Determine status ──────────────────────────────────────────
+	status := "failed"
+	if result.ResponseCode == 200 {
+		status = "sent"
+	}
 
-		if err := ms.ManifestItemRepo.UpdateMessageStatus(ctx, sms.ManifestItemID, status); err != nil {
-			return fmt.Errorf("failed to update message status for item %s: %w", sms.ManifestItemID, err)
-		}
+	// ── Update DB ─────────────────────────────────────────────────
+	if err := ms.ManifestItemRepo.UpdateMessageStatus(ctx, sms.ManifestItemID, status); err != nil {
+		return fmt.Errorf("failed to update status for item %s: %w", sms.ManifestItemID, err)
+	}
+
+	if status == "failed" {
+		return fmt.Errorf("celcom rejected message to %s: code=%d desc=%s",
+			result.Mobile, result.ResponseCode, result.ResponseDescription,
+		)
 	}
 
 	return nil

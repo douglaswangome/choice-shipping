@@ -84,7 +84,7 @@ export type SSEEvent = SSEPageEvent | SSEErrorEvent | SSEDoneEvent;
 
 export type SendSMSRequest = {
 	manifest_item_id: string;
-	phone: string;
+	mobile: string;
 	message: string;
 }
 

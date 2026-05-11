@@ -89,12 +89,14 @@ export function ItemsWithGoods({ manifest_id, items, goods, parties, isLoading }
 	}
 
 	function handleSendMessage(item: ManifestItem) {
-		const phone = consigneePhone(item.consignee_id);
+		const mobile = consigneePhone(item.consignee_id);
 		const message = buildSMS(item);
+
+		console.log({mobile, message});
 
 		sendSMS.mutate({
 			manifest_item_id: item.id,
-			phone,
+			mobile,
 			message,
 		})
 	}
@@ -102,12 +104,12 @@ export function ItemsWithGoods({ manifest_id, items, goods, parties, isLoading }
 	function handleBulkSendMessages() {
 		const selectedItems = items.filter((item) => selectedIDs.has(item.id));
 		selectedItems.forEach((item) => {
-			const phone = consigneePhone(item.consignee_id);
+			const mobile = consigneePhone(item.consignee_id);
 			const message = buildSMS(item);
 
 			sendSMS.mutate({
 				manifest_item_id: item.id,
-				phone,
+				mobile,
 				message,
 			})
 		});
