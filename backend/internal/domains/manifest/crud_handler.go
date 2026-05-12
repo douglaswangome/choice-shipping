@@ -1,6 +1,7 @@
 package manifest
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -54,7 +55,7 @@ func (h *Handler) HandleCreateManifest(w http.ResponseWriter, req *http.Request)
 		return
 	}
 
-	createdManifest, err := h.Repo.CreateManifest(manifest)
+	createdManifest, err := h.Repo.CreateManifest(req.Context(), manifest)
 	if err != nil {
 		h.Logger.Println("Error creating manifest:", err)
 		_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": "invalid request payload"})
@@ -62,21 +63,21 @@ func (h *Handler) HandleCreateManifest(w http.ResponseWriter, req *http.Request)
 	}
 
 	for _, item := range createRequest.Items {
-		shipper, err := h.resolveOrCreateParty(item.Shipper, true, false)
+		shipper, err := h.resolveOrCreateParty(req.Context(), item.Shipper, true, false)
 		if err != nil {
 			h.Logger.Println("Error resolving or creating shipper party:", err)
 			_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": "invalid request payload"})
 			return
 		}
 
-		consignee, err := h.resolveOrCreateParty(item.Consignee, false, true)
+		consignee, err := h.resolveOrCreateParty(req.Context(), item.Consignee, false, true)
 		if err != nil {
 			h.Logger.Println("Error resolving or creating consignee party:", err)
 			_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": "invalid request payload"})
 			return
 		}
 
-		destPort, err := h.resolveOrCreateDestPort(item.DestinationPort)
+		destPort, err := h.resolveOrCreateDestPort(req.Context(), item.DestinationPort)
 		if err != nil {
 			h.Logger.Println("Error resolving or creating dest port party:", err)
 			_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": "invalid request payload"})
@@ -105,7 +106,7 @@ func (h *Handler) HandleCreateManifest(w http.ResponseWriter, req *http.Request)
 			return
 		}
 
-		createdManifestItem, err := h.ManifestItemRepo.CreateManifestItem(manifestItem)
+		createdManifestItem, err := h.ManifestItemRepo.CreateManifestItem(req.Context(), manifestItem)
 		if err != nil {
 			h.Logger.Println("Error creating manifest item:", err)
 			_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": err.Error()})
@@ -125,7 +126,7 @@ func (h *Handler) HandleCreateManifest(w http.ResponseWriter, req *http.Request)
 				return
 			}
 
-			_, err = h.GoodsDescriptionRepo.CreateGoodsDescription(goods)
+			_, err = h.GoodsDescriptionRepo.CreateGoodsDescription(req.Context(), goods)
 			if err != nil {
 				h.Logger.Println("Error creating goods description:", err)
 				_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": err.Error()})
@@ -282,7 +283,7 @@ func (h *Handler) getManifestByIDParam(w http.ResponseWriter, req *http.Request)
 	return existing, nil
 }
 
-func (h *Handler) resolveOrCreateParty(extracted ExtractedParty, isShipper bool, isConsignee bool) (*party.Party, error) {
+func (h *Handler) resolveOrCreateParty(ctx context.Context, extracted ExtractedParty, isShipper bool, isConsignee bool) (*party.Party, error) {
 	if extracted.Contact != nil && *extracted.Contact != "" {
 		existing, err := h.PartyRepo.GetPartyByPhone(*extracted.Contact)
 
@@ -297,7 +298,7 @@ func (h *Handler) resolveOrCreateParty(extracted ExtractedParty, isShipper bool,
 				existing.Name = extracted.Name
 			}
 
-			updated, updateErr := h.PartyRepo.UpdateParty(existing)
+			updated, updateErr := h.PartyRepo.UpdateParty(ctx, existing)
 			if updateErr != nil {
 				return nil, fmt.Errorf("error updating existing party: %w", updateErr)
 			}
@@ -320,7 +321,7 @@ func (h *Handler) resolveOrCreateParty(extracted ExtractedParty, isShipper bool,
 		return nil, fmt.Errorf("error creating new party: %w", err)
 	}
 
-	created, err := h.PartyRepo.CreateParty(newParty)
+	created, err := h.PartyRepo.CreateParty(ctx, newParty)
 	if err != nil {
 		h.Logger.Println("Error creating new party:", err)
 		return nil, fmt.Errorf("error creating new party: %w", err)
@@ -329,7 +330,7 @@ func (h *Handler) resolveOrCreateParty(extracted ExtractedParty, isShipper bool,
 	return created, nil
 }
 
-func (h *Handler) resolveOrCreateDestPort(extracted ExtractedPort) (*dest_port.DestPort, error) {
+func (h *Handler) resolveOrCreateDestPort(ctx context.Context, extracted ExtractedPort) (*dest_port.DestPort, error) {
 	// 1. SAFELY extract pointers to prevent panics
 	city := ""
 	if extracted.City != nil {
@@ -364,7 +365,7 @@ func (h *Handler) resolveOrCreateDestPort(extracted ExtractedPort) (*dest_port.D
 		return nil, fmt.Errorf("error creating new destination port: %w", err)
 	}
 
-	created, err := h.DestPortRepo.CreateDestPort(newDestPort)
+	created, err := h.DestPortRepo.CreateDestPort(ctx, newDestPort)
 	if err != nil {
 		h.Logger.Println("Error creating new destination port:", err)
 		return nil, fmt.Errorf("error creating new destination port: %w", err)

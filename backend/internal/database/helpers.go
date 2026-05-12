@@ -1,6 +1,9 @@
 package database
 
-import "database/sql"
+import (
+	"context"
+	"database/sql"
+)
 
 func QueryRows[T any](db *sql.DB, query string, scan func(rows *sql.Rows) (T, error), args ...any) ([]T, error) {
 	rows, err := db.Query(query, args...)
@@ -31,11 +34,19 @@ func QueryRow[T any](db *sql.DB, query string, scan func(row *sql.Row) (T, error
 }
 
 func WithTransaction(db *sql.DB, fn func(*sql.Tx) error) error {
-	tx, err := db.Begin()
+	return WithTransactionContext(context.Background(), db, fn)
+}
+
+func WithTransactionContext(ctx context.Context, db *sql.DB, fn func(*sql.Tx) error) error {
+	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
+
+	if err := ApplyAuditContext(ctx, tx); err != nil {
+		return err
+	}
 
 	if err := fn(tx); err != nil {
 		return err
@@ -45,10 +56,15 @@ func WithTransaction(db *sql.DB, fn func(*sql.Tx) error) error {
 }
 
 func ExecWithRowsAffected(db *sql.DB, query string, args ...any) error {
-	return WithTransaction(
+	return ExecWithRowsAffectedContext(context.Background(), db, query, args...)
+}
+
+func ExecWithRowsAffectedContext(ctx context.Context, db *sql.DB, query string, args ...any) error {
+	return WithTransactionContext(
+		ctx,
 		db,
 		func(tx *sql.Tx) error {
-			result, err := tx.Exec(query, args...)
+			result, err := tx.ExecContext(ctx, query, args...)
 			if err != nil {
 				return err
 			}

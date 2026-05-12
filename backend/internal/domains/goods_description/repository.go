@@ -17,8 +17,9 @@ func NewPostgresGoodsDescriptionRepository(db *sql.DB) *PostgresGoodsDescription
 	return &PostgresGoodsDescriptionRepository{Database: db}
 }
 
-func (repo *PostgresGoodsDescriptionRepository) CreateGoodsDescription(goodsDescription *GoodsDescription) (*GoodsDescription, error) {
-	err := database.WithTransaction(
+func (repo *PostgresGoodsDescriptionRepository) CreateGoodsDescription(ctx context.Context, goodsDescription *GoodsDescription) (*GoodsDescription, error) {
+	err := database.WithTransactionContext(
+		ctx,
 		repo.Database,
 		func(tx *sql.Tx) error {
 			return execCreateGoodsDescription(tx, goodsDescription)

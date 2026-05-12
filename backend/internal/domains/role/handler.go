@@ -57,7 +57,7 @@ func (h *Handler) HandleCreateRole(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	createdRole, err := h.Repo.CreateRole(role, createRoleRequest.PermissionIDs)
+	createdRole, err := h.Repo.CreateRole(req.Context(), role, createRoleRequest.PermissionIDs)
 	if err != nil {
 		h.Logger.Println("Error creating role:", err)
 		if utils.IsUniqueViolation(err) {
@@ -109,7 +109,7 @@ func (h *Handler) HandleUpdateRole(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	updatedRole, err := h.Repo.UpdateRole(role, updateRoleRequest.PermissionIDs)
+	updatedRole, err := h.Repo.UpdateRole(req.Context(), role, updateRoleRequest.PermissionIDs)
 	if err != nil {
 		h.Logger.Println("Error updating role:", err)
 		if utils.IsUniqueViolation(err) {
@@ -133,7 +133,7 @@ func (h *Handler) HandleDeleteRole(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	if err := h.Repo.DeleteRole(role.ID); err != nil {
+	if err := h.Repo.DeleteRole(req.Context(), role.ID); err != nil {
 		h.Logger.Println("Error deleting role:", err)
 		if errors.Is(err, sql.ErrNoRows) {
 			_ = utils.WriteJson(w, http.StatusNotFound, utils.Envelope{"error": "role does not exist"})

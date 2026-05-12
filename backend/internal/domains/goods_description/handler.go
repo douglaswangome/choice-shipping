@@ -58,7 +58,7 @@ func (h *Handler) HandleCreateGoodsDescription(w http.ResponseWriter, req *http.
 		return
 	}
 
-	created, err := h.Repo.CreateGoodsDescription(goodsDescription)
+	created, err := h.Repo.CreateGoodsDescription(req.Context(), goodsDescription)
 	if err != nil {
 		h.Logger.Println("Error creating goods description:", err)
 		if !utils.IsUniqueViolation(err) {

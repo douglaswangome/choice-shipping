@@ -63,7 +63,7 @@ type ReportRow struct {
 }
 
 type Repository interface {
-	CreateGoodsDescription(goodsDescription *GoodsDescription) (*GoodsDescription, error)
+	CreateGoodsDescription(ctx context.Context, goodsDescription *GoodsDescription) (*GoodsDescription, error)
 	CreateGoodsDescriptionTx(tx *sql.Tx, goodsDescription *GoodsDescription) (*GoodsDescription, error)
 	GetGoodsDescriptionByID(id uuid.UUID) (*GoodsDescription, error)
 	UpdateDeliveryQuantityTx(ctx context.Context, tx *sql.Tx, id uuid.UUID, deliveredQuantity int) error

@@ -1,6 +1,7 @@
 package staff
 
 import (
+	"context"
 	"errors"
 	"strings"
 	"time"
@@ -58,8 +59,8 @@ type ReportRow struct {
 
 type Repository interface {
 	GetStaffByID(id uuid.UUID) (*Staff, error)
-	UpdateStaff(staff *Staff) (*Staff, error)
-	DeleteStaff(id uuid.UUID) error
+	UpdateStaff(ctx context.Context, staff *Staff) (*Staff, error)
+	DeleteStaff(ctx context.Context, id uuid.UUID) error
 	ListStaff(query query_params.QueryParams) ([]*Staff, int, error)
 	ListAllStaff() ([]*Staff, error)
 }

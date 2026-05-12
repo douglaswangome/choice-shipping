@@ -18,8 +18,9 @@ func NewPostgresManifestItemRepository(db *sql.DB) *PostgresManifestItemReposito
 	return &PostgresManifestItemRepository{Database: db}
 }
 
-func (repo *PostgresManifestItemRepository) CreateManifestItem(manifestItem *ManifestItem) (*ManifestItem, error) {
-	err := database.WithTransaction(
+func (repo *PostgresManifestItemRepository) CreateManifestItem(ctx context.Context, manifestItem *ManifestItem) (*ManifestItem, error) {
+	err := database.WithTransactionContext(
+		ctx,
 		repo.Database,
 		func(tx *sql.Tx) error {
 			return execCreateManifestItem(tx, manifestItem)
@@ -84,12 +85,7 @@ func (repo *PostgresManifestItemRepository) UpdateMessageStatus(ctx context.Cont
 		SET message_status = $1
 		WHERE id = $2
 	`
-	return database.ExecWithRowsAffected(
-		repo.Database,
-		query,
-		status,
-		id,
-	)
+	return database.ExecWithRowsAffectedContext(ctx, repo.Database, query, status, id)
 }
 
 func (repo *PostgresManifestItemRepository) UpdateDeliveryStatusTx(ctx context.Context, tx *sql.Tx, id uuid.UUID, status string) error {
@@ -98,12 +94,18 @@ func (repo *PostgresManifestItemRepository) UpdateDeliveryStatusTx(ctx context.C
 		SET delivery_status = $1
 		WHERE id = $2
 	`
-	return database.ExecWithRowsAffected(
-		repo.Database,
-		query,
-		status,
-		id,
-	)
+	result, err := tx.ExecContext(ctx, query, status, id)
+	if err != nil {
+		return err
+	}
+	rowsAffected, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if rowsAffected == 0 {
+		return sql.ErrNoRows
+	}
+	return nil
 }
 
 func (repo *PostgresManifestItemRepository) ListManifestItems(query query_params.QueryParams) ([]*ManifestItem, int, error) {

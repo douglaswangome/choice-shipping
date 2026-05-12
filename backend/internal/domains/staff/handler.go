@@ -72,7 +72,7 @@ func (h *Handler) HandleUpdateStaff(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	updatedStaff, err := h.Repo.UpdateStaff(staff)
+	updatedStaff, err := h.Repo.UpdateStaff(req.Context(), staff)
 	if err != nil {
 		h.Logger.Println("Error updating staff:", err)
 		if utils.IsUniqueViolation(err) {
@@ -96,7 +96,7 @@ func (h *Handler) HandleDeleteStaff(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	if err := h.Repo.DeleteStaff(staff.ID); err != nil {
+	if err := h.Repo.DeleteStaff(req.Context(), staff.ID); err != nil {
 		h.Logger.Println("Error deleting staff:", err)
 		if errors.Is(err, sql.ErrNoRows) {
 			_ = utils.WriteJson(w, http.StatusNotFound, utils.Envelope{"error": "staff does not exist"})

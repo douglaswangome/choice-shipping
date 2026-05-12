@@ -1,6 +1,7 @@
 package party
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 
@@ -48,12 +49,12 @@ type ReportRow struct {
 }
 
 type Repository interface {
-	CreateParty(party *Party) (*Party, error)
+	CreateParty(ctx context.Context, party *Party) (*Party, error)
 	CreatePartyTx(tx *sql.Tx, party *Party) (*Party, error)
 	GetPartyByPhone(phone string) (*Party, error)
 	GetPartyByPhoneTx(tx *sql.Tx, phone string) (*Party, error)
 	GetPartyByID(id uuid.UUID) (*Party, error)
-	UpdateParty(party *Party) (*Party, error)
+	UpdateParty(ctx context.Context, party *Party) (*Party, error)
 	UpdatePartyTx(tx *sql.Tx, party *Party) (*Party, error)
 	ListParties(query query_params.QueryParams) ([]*Party, int, error)
 	ListAllParties() ([]*Party, error)

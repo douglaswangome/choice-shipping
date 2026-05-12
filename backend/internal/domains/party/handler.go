@@ -52,7 +52,7 @@ func (h *Handler) HandleCreateParty(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	createdParty, err := h.Repo.CreateParty(party)
+	createdParty, err := h.Repo.CreateParty(req.Context(), party)
 	if err != nil {
 		h.Logger.Println("Error creating party:", err)
 		if !utils.IsUniqueViolation(err) {

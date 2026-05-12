@@ -50,7 +50,7 @@ func (h *Handler) HandleCreateDestPort(w http.ResponseWriter, req *http.Request)
 		return
 	}
 
-	createdDestPort, err := h.Repo.CreateDestPort(destPort)
+	createdDestPort, err := h.Repo.CreateDestPort(req.Context(), destPort)
 	if err != nil {
 		h.Logger.Println("Error creating dest port:", err)
 		if !utils.IsUniqueViolation(err) {

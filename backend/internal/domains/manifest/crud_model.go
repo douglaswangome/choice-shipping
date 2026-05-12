@@ -1,6 +1,7 @@
 package manifest
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 
@@ -59,7 +60,7 @@ type ReportRow struct {
 }
 
 type Repository interface {
-	CreateManifest(manifest *Manifest) (*Manifest, error)
+	CreateManifest(ctx context.Context, manifest *Manifest) (*Manifest, error)
 	CreateManifestTx(tx *sql.Tx, manifest *Manifest) (*Manifest, error)
 	GetManifestByID(id uuid.UUID) (*Manifest, error)
 	ListManifests(query query_params.QueryParams) ([]*Manifest, int, error)

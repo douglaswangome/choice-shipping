@@ -1,6 +1,7 @@
 package staff
 
 import (
+	"context"
 	"database/sql"
 
 	"github.com/douglaswangome/choice_shipping/backend/internal/database"
@@ -36,7 +37,7 @@ func (repo *PostgresStaffRepository) GetStaffByID(id uuid.UUID) (*Staff, error) 
 	return staff, nil
 }
 
-func (repo *PostgresStaffRepository) UpdateStaff(staff *Staff) (*Staff, error) {
+func (repo *PostgresStaffRepository) UpdateStaff(ctx context.Context, staff *Staff) (*Staff, error) {
 	query := `
 		UPDATE staff
 		SET name = $1, phone = $2, updated_at = NOW()
@@ -44,7 +45,8 @@ func (repo *PostgresStaffRepository) UpdateStaff(staff *Staff) (*Staff, error) {
 		RETURNING id, name, phone, is_deleted, created_at, updated_at;
 	`
 
-	err := database.WithTransaction(
+	err := database.WithTransactionContext(
+		ctx,
 		repo.Database,
 		func(tx *sql.Tx) error {
 			return tx.QueryRow(
@@ -69,14 +71,14 @@ func (repo *PostgresStaffRepository) UpdateStaff(staff *Staff) (*Staff, error) {
 	return staff, nil
 }
 
-func (repo *PostgresStaffRepository) DeleteStaff(id uuid.UUID) error {
+func (repo *PostgresStaffRepository) DeleteStaff(ctx context.Context, id uuid.UUID) error {
 	query := `
 		UPDATE staff
 		SET is_deleted = TRUE, updated_at = NOW()
 		WHERE id = $1 AND is_deleted = FALSE
 	`
 
-	return database.ExecWithRowsAffected(repo.Database, query, id)
+	return database.ExecWithRowsAffectedContext(ctx, repo.Database, query, id)
 }
 
 func (repo *PostgresStaffRepository) ListStaff(query query_params.QueryParams) ([]*Staff, int, error) {

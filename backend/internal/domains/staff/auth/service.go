@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/douglaswangome/choice_shipping/backend/internal/database"
 	"github.com/douglaswangome/choice_shipping/backend/internal/domains/sms"
 	"github.com/google/uuid"
 )
@@ -123,8 +124,8 @@ func (s *Service) Login(req LoginRequest, ip, ua string) (*LoginResponse, string
 	}, rawRefresh, nil
 }
 
-func (s *Service) Logout(authID uuid.UUID) error {
-	return withTransaction(s.DB, func(tx *sql.Tx) error {
+func (s *Service) Logout(ctx context.Context, authID uuid.UUID) error {
+	return database.WithTransactionContext(ctx, s.DB, func(tx *sql.Tx) error {
 		if err := s.Repo.BlacklistAllTokens(tx, authID, "logout"); err != nil {
 			return fmt.Errorf("blacklisting tokens: %w", err)
 		}
@@ -135,7 +136,7 @@ func (s *Service) Logout(authID uuid.UUID) error {
 	})
 }
 
-func (s *Service) ChangePassword(authID uuid.UUID, req ChangePasswordRequest) error {
+func (s *Service) ChangePassword(ctx context.Context, authID uuid.UUID, req ChangePasswordRequest) error {
 	record, err := s.store.getAuthRecordByID(authID)
 	if err != nil {
 		return errors.New("auth not found")
@@ -150,7 +151,7 @@ func (s *Service) ChangePassword(authID uuid.UUID, req ChangePasswordRequest) er
 		return err
 	}
 
-	return withTransaction(s.DB, func(tx *sql.Tx) error {
+	return database.WithTransactionContext(ctx, s.DB, func(tx *sql.Tx) error {
 		if err := s.Repo.UpdatePassword(tx, authID, hashed); err != nil {
 			return err
 		}

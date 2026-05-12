@@ -1,6 +1,7 @@
 package party
 
 import (
+	"context"
 	"database/sql"
 
 	"github.com/douglaswangome/choice_shipping/backend/internal/database"
@@ -18,13 +19,14 @@ func NewPostgresPartyRepository(db *sql.DB) *PostgresPartyRepository {
 	}
 }
 
-func (repo *PostgresPartyRepository) CreateParty(party *Party) (*Party, error) {
+func (repo *PostgresPartyRepository) CreateParty(ctx context.Context, party *Party) (*Party, error) {
 	query := `
 		INSERT into parties (name, phone, is_shipper, is_consignee)	
 		VALUES ($1, $2, $3, $4)
 		RETURNING id, name, phone, is_shipper, is_consignee;
 	`
-	err := database.WithTransaction(
+	err := database.WithTransactionContext(
+		ctx,
 		repo.Database,
 		func(tx *sql.Tx) error {
 			return tx.QueryRow(
@@ -75,14 +77,15 @@ func (repo *PostgresPartyRepository) CreatePartyTx(tx *sql.Tx, party *Party) (*P
 	return party, nil
 }
 
-func (repo *PostgresPartyRepository) UpdateParty(party *Party) (*Party, error) {
+func (repo *PostgresPartyRepository) UpdateParty(ctx context.Context, party *Party) (*Party, error) {
 	query := `
 		UPDATE parties
 		SET name = $1, phone = $2, is_shipper = $3, is_consignee = $4
 		WHERE id = $5
 		RETURNING id, name, phone, is_shipper, is_consignee;
 	`
-	err := database.WithTransaction(
+	err := database.WithTransactionContext(
+		ctx,
 		repo.Database,
 		func(tx *sql.Tx) error {
 			return tx.QueryRow(

@@ -1,6 +1,7 @@
 package dest_port
 
 import (
+	"context"
 	"database/sql"
 
 	"github.com/douglaswangome/choice_shipping/backend/internal/database"
@@ -16,14 +17,15 @@ func NewPostgresDestPortRepository(db *sql.DB) *PostgresDestPortRepository {
 	return &PostgresDestPortRepository{Database: db}
 }
 
-func (repo *PostgresDestPortRepository) CreateDestPort(destPort *DestPort) (*DestPort, error) {
+func (repo *PostgresDestPortRepository) CreateDestPort(ctx context.Context, destPort *DestPort) (*DestPort, error) {
 	query := `
 		INSERT into dest_ports (city, country)	
 		VALUES ($1, $2)
 		RETURNING id, city, country;
 	`
 
-	err := database.WithTransaction(
+	err := database.WithTransactionContext(
+		ctx,
 		repo.Database,
 		func(tx *sql.Tx) error {
 			return tx.QueryRow(

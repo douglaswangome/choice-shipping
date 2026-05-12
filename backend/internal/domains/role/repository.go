@@ -1,6 +1,7 @@
 package role
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 
@@ -19,8 +20,8 @@ func NewPostgresRoleRepository(db *sql.DB) *PostgresRoleRepository {
 	return &PostgresRoleRepository{Database: db}
 }
 
-func (repo *PostgresRoleRepository) CreateRole(role *Role, permissionIDs []uuid.UUID) (*Role, error) {
-	err := database.WithTransaction(repo.Database, func(tx *sql.Tx) error {
+func (repo *PostgresRoleRepository) CreateRole(ctx context.Context, role *Role, permissionIDs []uuid.UUID) (*Role, error) {
+	err := database.WithTransactionContext(ctx, repo.Database, func(tx *sql.Tx) error {
 		query := `
             INSERT INTO roles (name, description)
             VALUES ($1, $2)
@@ -61,8 +62,8 @@ func (repo *PostgresRoleRepository) GetRoleByID(id uuid.UUID) (*Role, error) {
 	return scanRoleWithPermissions(row)
 }
 
-func (repo *PostgresRoleRepository) UpdateRole(role *Role, permissionIDs []uuid.UUID) (*Role, error) {
-	err := database.WithTransaction(repo.Database, func(tx *sql.Tx) error {
+func (repo *PostgresRoleRepository) UpdateRole(ctx context.Context, role *Role, permissionIDs []uuid.UUID) (*Role, error) {
+	err := database.WithTransactionContext(ctx, repo.Database, func(tx *sql.Tx) error {
 		query := `
             UPDATE roles
             SET name = $1, description = $2, updated_at = NOW()
@@ -89,8 +90,8 @@ func (repo *PostgresRoleRepository) UpdateRole(role *Role, permissionIDs []uuid.
 	return repo.GetRoleByID(role.ID)
 }
 
-func (repo *PostgresRoleRepository) DeleteRole(id uuid.UUID) error {
-	return database.ExecWithRowsAffected(repo.Database, `DELETE FROM roles WHERE id = $1`, id)
+func (repo *PostgresRoleRepository) DeleteRole(ctx context.Context, id uuid.UUID) error {
+	return database.ExecWithRowsAffectedContext(ctx, repo.Database, `DELETE FROM roles WHERE id = $1`, id)
 }
 
 func (repo *PostgresRoleRepository) ListRoles(query query_params.QueryParams) ([]*Role, int, error) {

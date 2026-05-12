@@ -26,7 +26,7 @@ func NewPostgresDeliveryNoteRepository(db *sql.DB, goodsDescriptionRepo goods_de
 }
 
 func (repo *PostgresDeliveryNoteRepository) CreateDeliveryNote(ctx context.Context, note *DeliveryNote, items []DeliveryNoteItem) (*DeliveryNote, []DeliveryNoteItem, error) {
-	err := database.WithTransaction(repo.Database, func(tx *sql.Tx) error {
+	err := database.WithTransactionContext(ctx, repo.Database, func(tx *sql.Tx) error {
 		query := `
 			INSERT INTO delivery_notes (
 				manifest_item_id, delivered_by_id,
@@ -195,7 +195,7 @@ func (repo *PostgresDeliveryNoteRepository) ListDeliveryNotes(query query_params
 }
 
 func (repo *PostgresDeliveryNoteRepository) DeleteDeliveryNote(ctx context.Context, id uuid.UUID) error {
-	return database.WithTransaction(repo.Database, func(tx *sql.Tx) error {
+	return database.WithTransactionContext(ctx, repo.Database, func(tx *sql.Tx) error {
 		itemsQuery := `SELECT goods_description_id, quantity_delivered FROM delivery_note_items WHERE delivery_note_id = $1`
 		rows, err := tx.QueryContext(ctx, itemsQuery, id)
 		if err != nil {

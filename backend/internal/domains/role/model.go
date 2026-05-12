@@ -1,6 +1,7 @@
 package role
 
 import (
+	"context"
 	"errors"
 	"strings"
 	"time"
@@ -57,10 +58,10 @@ type ReportRow struct {
 }
 
 type Repository interface {
-	CreateRole(role *Role, permissionIDs []uuid.UUID) (*Role, error)
+	CreateRole(ctx context.Context, role *Role, permissionIDs []uuid.UUID) (*Role, error)
 	GetRoleByID(id uuid.UUID) (*Role, error)
-	UpdateRole(role *Role, permissionIDs []uuid.UUID) (*Role, error)
-	DeleteRole(id uuid.UUID) error
+	UpdateRole(ctx context.Context, role *Role, permissionIDs []uuid.UUID) (*Role, error)
+	DeleteRole(ctx context.Context, id uuid.UUID) error
 	ListRoles(query query_params.QueryParams) ([]*Role, int, error)
 	ListAllRoles() ([]*Role, error)
 }

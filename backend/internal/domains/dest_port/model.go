@@ -1,6 +1,7 @@
 package dest_port
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 
@@ -41,7 +42,7 @@ type ReportRow struct {
 }
 
 type Repository interface {
-	CreateDestPort(destPort *DestPort) (*DestPort, error)
+	CreateDestPort(ctx context.Context, destPort *DestPort) (*DestPort, error)
 	CreateDestPortTx(tx *sql.Tx, destPort *DestPort) (*DestPort, error)
 	GetDestPortByCityCountry(city string, country string) (*DestPort, error)
 	GetDestPortByCityAndCountryTx(tx *sql.Tx, city string, country string) (*DestPort, error)

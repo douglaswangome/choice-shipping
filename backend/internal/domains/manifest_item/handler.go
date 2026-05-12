@@ -81,7 +81,7 @@ func (h *Handler) HandleCreateManifestItem(w http.ResponseWriter, req *http.Requ
 		return
 	}
 
-	created, err := h.Repo.CreateManifestItem(manifestItem)
+	created, err := h.Repo.CreateManifestItem(req.Context(), manifestItem)
 	if err != nil {
 		h.Logger.Println("Error creating manifest item:", err)
 		if !utils.IsUniqueViolation(err) {

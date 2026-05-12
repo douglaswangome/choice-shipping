@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/douglaswangome/choice_shipping/backend/internal/database"
 	"github.com/douglaswangome/choice_shipping/backend/internal/utils"
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
@@ -93,7 +94,7 @@ func (h *Handler) HandleLogin(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) HandleLogout(w http.ResponseWriter, r *http.Request) {
 	authID := r.Context().Value(contextKeyAuthID).(uuid.UUID)
 
-	if err := h.Service.Logout(authID); err != nil {
+	if err := h.Service.Logout(r.Context(), authID); err != nil {
 		h.Logger.Println("Error logging out:", err)
 		_ = utils.WriteJson(w, http.StatusInternalServerError, utils.Envelope{"error": err.Error()})
 		return
@@ -121,7 +122,7 @@ func (h *Handler) HandleChangePassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.Service.ChangePassword(authID, req); err != nil {
+	if err := h.Service.ChangePassword(r.Context(), authID, req); err != nil {
 		_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": err.Error()})
 		return
 	}
@@ -322,6 +323,12 @@ func (h *Handler) AuthMiddleware(next http.Handler) http.Handler {
 		ctx := context.WithValue(r.Context(), contextKeyAuthID, authID)
 		ctx = context.WithValue(ctx, contextKeyPermissions, permissions)
 		ctx = context.WithValue(ctx, contextKeyStaffID, record.StaffID)
+		ctx = database.WithAuditContext(ctx, database.AuditContext{
+			ActorID:   record.StaffID.String(),
+			ActorType: "staff",
+			ActorIP:   extractIP(r),
+			UserAgent: r.UserAgent(),
+		})
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }

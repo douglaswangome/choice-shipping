@@ -1,6 +1,7 @@
 package manifest
 
 import (
+	"context"
 	"database/sql"
 
 	"github.com/douglaswangome/choice_shipping/backend/internal/database"
@@ -18,14 +19,15 @@ func NewPostgresManifestRepository(db *sql.DB) *PostgresManifestRepository {
 	}
 }
 
-func (repo *PostgresManifestRepository) CreateManifest(manifest *Manifest) (*Manifest, error) {
+func (repo *PostgresManifestRepository) CreateManifest(ctx context.Context, manifest *Manifest) (*Manifest, error) {
 	query := `
 		INSERT into manifests (name, groupage, remarks, date, cbm, weight, amount)
 		VALUES ($1, $2, $3, $4, $5, $6, $7)
 		RETURNING id, name, groupage, remarks, to_char(date, 'YYYY-MM-DD'), cbm, weight, amount;
 	`
 
-	err := database.WithTransaction(
+	err := database.WithTransactionContext(
+		ctx,
 		repo.Database,
 		func(tx *sql.Tx) error {
 			return tx.QueryRow(

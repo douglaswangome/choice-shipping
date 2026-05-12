@@ -117,7 +117,7 @@ type ReportRow struct {
 }
 
 type Repository interface {
-	CreateManifestItem(manifestItem *ManifestItem) (*ManifestItem, error)
+	CreateManifestItem(ctx context.Context, manifestItem *ManifestItem) (*ManifestItem, error)
 	CreateManifestItemTx(tx *sql.Tx, manifestItem *ManifestItem) (*ManifestItem, error)
 	GetManifestItemByID(id uuid.UUID) (*ManifestItem, error)
 	UpdateDeliveryStatusTx(ctx context.Context, tx *sql.Tx, id uuid.UUID, status string) error
