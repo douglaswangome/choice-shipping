@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"context"
 	"database/sql"
 	"time"
 
@@ -108,9 +109,9 @@ type Repository interface {
 	IsTokenBlacklisted(tokenHash string) (bool, error)
 	GetAuthIDByAccessToken(tokenHash string) (uuid.UUID, error)
 	RecordLoginHistory(authID *uuid.UUID, ip, ua string, success bool, reason string)
-	CreatePasswordResetCode(authID uuid.UUID, codeHash string, expiresAt time.Time) error
+	CreatePasswordResetCode(ctx context.Context, authID uuid.UUID, codeHash string, expiresAt time.Time) error
 	GetValidResetCode(authID uuid.UUID) (*PasswordResetCode, error)
 	GetVerifiedResetCode(authID uuid.UUID) (*PasswordResetCode, error)
-	MarkResetCodeVerified(id uuid.UUID) error
-	MarkResetCodeUsed(id uuid.UUID) error
+	MarkResetCodeVerified(ctx context.Context, id uuid.UUID) error
+	MarkResetCodeUsed(ctx context.Context, id uuid.UUID) error
 }

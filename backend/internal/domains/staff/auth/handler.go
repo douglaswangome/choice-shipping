@@ -184,7 +184,13 @@ func (h *Handler) HandleRequestPasswordReset(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	if err := h.Service.RequestPasswordReset(req.Phone, r.RemoteAddr); err != nil {
+	ctx := database.WithAuditContext(r.Context(), database.AuditContext{
+		ActorID:   "system",
+		ActorType: "system",
+		ActorIP:   extractIP(r),
+		UserAgent: r.UserAgent(),
+	})
+	if err := h.Service.RequestPasswordReset(ctx, req.Phone, r.RemoteAddr); err != nil {
 		h.Logger.Println("Password reset request failed:", err)
 	}
 	_ = utils.WriteJson(w, http.StatusOK, utils.Envelope{"message": "if that phone is registered, a reset code has been sent"})
@@ -202,7 +208,13 @@ func (h *Handler) HandleVerifyResetCode(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	if err := h.Service.VerifyResetCode(req.Phone, req.Code, r.RemoteAddr); err != nil {
+	ctx := database.WithAuditContext(r.Context(), database.AuditContext{
+		ActorID:   "system",
+		ActorType: "system",
+		ActorIP:   extractIP(r),
+		UserAgent: r.UserAgent(),
+	})
+	if err := h.Service.VerifyResetCode(ctx, req.Phone, req.Code, r.RemoteAddr); err != nil {
 		h.Logger.Println("Code verification failed:", err)
 		_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": err.Error()})
 		return
@@ -223,7 +235,13 @@ func (h *Handler) HandleResetPassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.Service.ResetPassword(req.Phone, req.NewPassword, r.RemoteAddr); err != nil {
+	ctx := database.WithAuditContext(r.Context(), database.AuditContext{
+		ActorID:   "system",
+		ActorType: "system",
+		ActorIP:   extractIP(r),
+		UserAgent: r.UserAgent(),
+	})
+	if err := h.Service.ResetPassword(ctx, req.Phone, req.NewPassword, r.RemoteAddr); err != nil {
 		h.Logger.Println("Password reset failed:", err)
 		_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": err.Error()})
 		return

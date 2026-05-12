@@ -26,7 +26,17 @@ func GenerateDeliveryNotesReport(subtitle string, notes []*ReportRow) ([]byte, e
 		return nil, err
 	}
 
-	brandRed := &props.Color{Red: 215, Green: 0, Blue: 15}
+	brandRed := &props.Color{Red: 196, Green: 30, Blue: 58}
+	white := &props.Color{Red: 255, Green: 255, Blue: 255}
+
+	labelText := props.Text{
+		Size:  8,
+		Style: fontstyle.Bold,
+		Align: align.Center,
+		Top:   1.5,
+		Color: white,
+	}
+	labelCell := &props.Cell{BackgroundColor: brandRed}
 
 	for i, note := range notes {
 		rightLabel := "DELIVERED BY"
@@ -37,38 +47,24 @@ func GenerateDeliveryNotesReport(subtitle string, notes []*ReportRow) ([]byte, e
 		}
 
 		// label row
-		m.AddRows(row.New(8).Add(
+		m.AddRows(row.New(7).Add(
 			col.New(5).Add(
-				text.New("CONSIGNEE", props.Text{
-					Size: 8, Style: fontstyle.Bold, Align: align.Center, Top: 2,
-					Color: &props.Color{Red: 255, Green: 255, Blue: 255},
-				}),
-			).WithStyle(&props.Cell{
-				BackgroundColor: brandRed,
-				BorderType:      border.Full,
-				BorderThickness: 0.5,
-			}),
+				text.New("CONSIGNEE", labelText),
+			).WithStyle(labelCell),
 			col.New(2), // gap
 			col.New(5).Add(
-				text.New(rightLabel, props.Text{
-					Size: 8, Style: fontstyle.Bold, Align: align.Center, Top: 2,
-					Color: &props.Color{Red: 255, Green: 255, Blue: 255},
-				}),
-			).WithStyle(&props.Cell{
-				BackgroundColor: brandRed,
-				BorderType:      border.Full,
-				BorderThickness: 0.5,
-			}),
+				text.New(rightLabel, labelText),
+			).WithStyle(labelCell),
 		))
 
 		// content row
-		m.AddRows(row.New(15).Add(
+		m.AddRows(row.New(14).Add(
 			col.New(5).Add(
 				text.New(fmt.Sprintf("Name: %s", note.ConsigneeName), props.Text{Size: 9, Top: 2, Left: 2}),
 				text.New(fmt.Sprintf("Phone: %s", note.ConsigneePhone), props.Text{Size: 9, Top: 7, Left: 2}),
 			).WithStyle(&props.Cell{
 				BorderType:      border.Full,
-				BorderThickness: 0.5,
+				BorderThickness: 0.3,
 			}),
 			col.New(2), // gap
 			col.New(5).Add(
@@ -76,11 +72,11 @@ func GenerateDeliveryNotesReport(subtitle string, notes []*ReportRow) ([]byte, e
 				text.New(fmt.Sprintf("Phone: %s", rightPhone), props.Text{Size: 9, Top: 7, Left: 2}),
 			).WithStyle(&props.Cell{
 				BorderType:      border.Full,
-				BorderThickness: 0.5,
+				BorderThickness: 0.3,
 			}),
 		))
 
-		m.AddRows(row.New(10))
+		m.AddRows(row.New(6))
 
 		itemCols := []int{7, 3, 2}
 		m.AddRows(report.TableHeader(itemCols, []string{"Item Description", "Delivered Qty", "Unit"}))

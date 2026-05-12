@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"time"
@@ -246,8 +247,9 @@ func (repo *PostgresAuthRepository) RecordLoginHistory(authID *uuid.UUID, ip, ua
 	`, authID, ip, ua, success, reasonPtr)
 }
 
-func (repo *PostgresAuthRepository) CreatePasswordResetCode(authID uuid.UUID, codeHash string, expiresAt time.Time) error {
-	return database.ExecWithRowsAffected(
+func (repo *PostgresAuthRepository) CreatePasswordResetCode(ctx context.Context, authID uuid.UUID, codeHash string, expiresAt time.Time) error {
+	return database.ExecWithRowsAffectedContext(
+		ctx,
 		repo.Database,
 		`INSERT INTO staff_password_reset_codes (auth_id, code_hash, expires_at) VALUES ($1, $2, $3)`,
 		authID, codeHash, expiresAt,
@@ -295,16 +297,18 @@ func (repo *PostgresAuthRepository) GetVerifiedResetCode(authID uuid.UUID) (*Pas
 	return code, nil
 }
 
-func (repo *PostgresAuthRepository) MarkResetCodeVerified(id uuid.UUID) error {
-	return database.ExecWithRowsAffected(
+func (repo *PostgresAuthRepository) MarkResetCodeVerified(ctx context.Context, id uuid.UUID) error {
+	return database.ExecWithRowsAffectedContext(
+		ctx,
 		repo.Database,
 		`UPDATE staff_password_reset_codes SET verified_at = NOW() WHERE id = $1`,
 		id,
 	)
 }
 
-func (repo *PostgresAuthRepository) MarkResetCodeUsed(id uuid.UUID) error {
-	return database.ExecWithRowsAffected(
+func (repo *PostgresAuthRepository) MarkResetCodeUsed(ctx context.Context, id uuid.UUID) error {
+	return database.ExecWithRowsAffectedContext(
+		ctx,
 		repo.Database,
 		`UPDATE staff_password_reset_codes SET used_at = NOW() WHERE id = $1`,
 		id,

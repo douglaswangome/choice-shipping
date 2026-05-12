@@ -194,7 +194,7 @@ func (s *Service) RefreshToken(rawRefresh, ip, ua string) (string, error) {
 	return rawAccess, nil
 }
 
-func (s *Service) RequestPasswordReset(phone, ip string) error {
+func (s *Service) RequestPasswordReset(ctx context.Context, phone, ip string) error {
 	auth, err := s.store.getAuthRecordByUsernameOrPhone(phone)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -212,7 +212,7 @@ func (s *Service) RequestPasswordReset(phone, ip string) error {
 		return fmt.Errorf("failed to generate code: %w", err)
 	}
 
-	if err := s.Repo.CreatePasswordResetCode(auth.ID, codeHash, time.Now().Add(resetCodeTTL)); err != nil {
+	if err := s.Repo.CreatePasswordResetCode(ctx, auth.ID, codeHash, time.Now().Add(resetCodeTTL)); err != nil {
 		return fmt.Errorf("failed to store reset code: %w", err)
 	}
 
@@ -231,7 +231,7 @@ func (s *Service) RequestPasswordReset(phone, ip string) error {
 	return nil
 }
 
-func (s *Service) VerifyResetCode(phone, code, ip string) error {
+func (s *Service) VerifyResetCode(ctx context.Context, phone, code, ip string) error {
 	auth, err := s.store.getAuthRecordByUsernameOrPhone(phone)
 	if err != nil {
 		return errors.New("invalid request")
@@ -254,7 +254,7 @@ func (s *Service) VerifyResetCode(phone, code, ip string) error {
 		return errors.New("invalid reset code")
 	}
 
-	if err := s.Repo.MarkResetCodeVerified(resetCode.ID); err != nil {
+	if err := s.Repo.MarkResetCodeVerified(ctx, resetCode.ID); err != nil {
 		return fmt.Errorf("failed to mark code as verified: %w", err)
 	}
 
@@ -262,7 +262,7 @@ func (s *Service) VerifyResetCode(phone, code, ip string) error {
 	return nil
 }
 
-func (s *Service) ResetPassword(phone, newPassword, ip string) error {
+func (s *Service) ResetPassword(ctx context.Context, phone, newPassword, ip string) error {
 	auth, err := s.store.getAuthRecordByUsernameOrPhone(phone)
 	if err != nil {
 		return errors.New("invalid request")
@@ -281,11 +281,11 @@ func (s *Service) ResetPassword(phone, newPassword, ip string) error {
 		return fmt.Errorf("failed to hash password: %w", err)
 	}
 
-	err = withTransaction(s.DB, func(tx *sql.Tx) error {
+	err = database.WithTransactionContext(ctx, s.DB, func(tx *sql.Tx) error {
 		if err := s.Repo.UpdatePassword(tx, auth.ID, hashedPassword); err != nil {
 			return err
 		}
-		if err := s.Repo.MarkResetCodeUsed(resetCode.ID); err != nil {
+		if err := s.Repo.MarkResetCodeUsed(ctx, resetCode.ID); err != nil {
 			return err
 		}
 		return s.Repo.BlacklistAllTokens(tx, auth.ID, "password reset")
@@ -311,16 +311,4 @@ func generateResetCode() (plain, hashed string, err error) {
 func hashCode(code string) string {
 	h := sha256.Sum256([]byte(code))
 	return fmt.Sprintf("%x", h)
-}
-
-func withTransaction(db *sql.DB, fn func(tx *sql.Tx) error) error {
-	tx, err := db.Begin()
-	if err != nil {
-		return err
-	}
-	if err := fn(tx); err != nil {
-		_ = tx.Rollback()
-		return err
-	}
-	return tx.Commit()
 }
