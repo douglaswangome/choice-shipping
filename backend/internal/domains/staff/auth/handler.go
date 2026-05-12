@@ -10,12 +10,15 @@ import (
 	"strings"
 
 	"github.com/douglaswangome/choice_shipping/backend/internal/utils"
+	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 )
 
 const (
-	cookieName       = "refresh_token"
-	contextKeyAuthID = contextKey("auth_id")
+	cookieName            = "refresh_token"
+	contextKeyAuthID      = contextKey("auth_id")
+	contextKeyPermissions = contextKey("permissions")
+	contextKeyStaffID     = contextKey("staff_id")
 )
 
 type contextKey string
@@ -311,9 +314,83 @@ func (h *Handler) AuthMiddleware(next http.Handler) http.Handler {
 			return
 		}
 
+		permissions := record.Permissions
+		if permissions == nil {
+			permissions = []string{}
+		}
+
 		ctx := context.WithValue(r.Context(), contextKeyAuthID, authID)
+		ctx = context.WithValue(ctx, contextKeyPermissions, permissions)
+		ctx = context.WithValue(ctx, contextKeyStaffID, record.StaffID)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
+}
+
+func (h *Handler) RequirePermission(permission string) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			permissions, ok := r.Context().Value(contextKeyPermissions).([]string)
+			if !ok {
+				_ = utils.WriteJson(w, http.StatusUnauthorized, utils.Envelope{"error": "not authenticated"})
+				return
+			}
+			if !hasPermission(permissions, permission) {
+				_ = utils.WriteJson(w, http.StatusForbidden, utils.Envelope{"error": "missing permission"})
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
+func (h *Handler) RequirePermissionOrStaffSelf(permission string, staffIDParam string) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			permissions, ok := r.Context().Value(contextKeyPermissions).([]string)
+			if !ok {
+				_ = utils.WriteJson(w, http.StatusUnauthorized, utils.Envelope{"error": "not authenticated"})
+				return
+			}
+			if hasPermission(permissions, permission) {
+				next.ServeHTTP(w, r)
+				return
+			}
+
+			staffID, ok := r.Context().Value(contextKeyStaffID).(uuid.UUID)
+			if !ok {
+				_ = utils.WriteJson(w, http.StatusUnauthorized, utils.Envelope{"error": "not authenticated"})
+				return
+			}
+
+			paramValue := chi.URLParam(r, staffIDParam)
+			if paramValue == "" {
+				_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": "missing staff id"})
+				return
+			}
+
+			requestedID, err := uuid.Parse(paramValue)
+			if err != nil {
+				_ = utils.WriteJson(w, http.StatusBadRequest, utils.Envelope{"error": "invalid staff id"})
+				return
+			}
+
+			if requestedID != staffID {
+				_ = utils.WriteJson(w, http.StatusForbidden, utils.Envelope{"error": "missing permission"})
+				return
+			}
+
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
+func hasPermission(permissions []string, permission string) bool {
+	for _, candidate := range permissions {
+		if candidate == permission {
+			return true
+		}
+	}
+	return false
 }
 
 func extractIP(r *http.Request) string {
