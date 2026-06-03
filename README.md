@@ -1,6 +1,6 @@
 # Choice Shipping
 
-A full-stack shipping operations system with a Go API and a React (Vite) web app for managing manifests, delivery notes, parties, staff, and roles, plus AI-assisted manifest extraction, PDF exports, and SMS notifications.
+A full-stack shipping operations system with a Go API and a React (Vite) web app for managing manifests, delivery notes, parties, staff, and roles, plus an AI extraction pipeline that turns uploaded manifests into structured, reviewable data with PDF exports and SMS notifications.
 
 ## Features
 
@@ -8,6 +8,8 @@ A full-stack shipping operations system with a Go API and a React (Vite) web app
 - Role and permission-based access control across all domains
 - CRUD for parties, destination ports, goods descriptions, manifests, manifest items, delivery notes, staff, roles, and permissions
 - AI-assisted manifest parsing with server-sent events (SSE) streaming progress
+- AI pipeline optimized with goroutines to cut processing from ~5–10 minutes to ~2–3 minutes
+- Single source of truth: the uploaded manifest drives all downstream data and reports
 - PDF report/export generation for operational documents
 - SMS notifications for manifest items
 - Pagination, sorting, search, and filterable list endpoints
@@ -22,7 +24,7 @@ A full-stack shipping operations system with a Go API and a React (Vite) web app
 - PostgreSQL (pgx driver)
 - Goose migrations
 - Maroto PDF generation
-- NVIDIA API client integration for AI extraction
+- NVIDIA API client integration for AI extraction (migrated from Groq due to rate limits)
 - SMS gateway integration (configured via `TEXT_*` environment variables)
 
 **Frontend**
@@ -36,6 +38,34 @@ A full-stack shipping operations system with a Go API and a React (Vite) web app
 
 **Infrastructure**
 - Docker + Docker Compose (API + PostgreSQL + seed job)
+
+## AI Pipeline
+
+- Upload manifest → store file as the single source of truth
+- Parallel extraction with goroutines → faster structured parsing
+- SSE progress updates → live UI feedback
+- Persisted entities → manifests and manifest items become reviewable records
+- Export flow → PDF outputs derived from the same source data
+
+```mermaid
+flowchart LR
+  A[Upload Manifest] --> B[Store as Source of Truth]
+  B --> C[AI Extractor]
+  C --> D[Go Routine Fan-out]
+  D --> E[SSE Progress Updates]
+  D --> F[Persist Manifests + Items]
+  F --> G[Review + Edit]
+  G --> H[PDF Export]
+  G --> I[SMS Notifications]
+```
+
+## Performance
+
+- AI manifest parsing reduced from ~5–10 minutes to ~2–3 minutes after introducing goroutine fan-out and streamed processing.
+
+## Why NVIDIA
+
+Groq rate limits made larger or concurrent extractions unreliable during peak usage, so the pipeline moved to NVIDIA for higher throughput and more consistent availability. This keeps SSE progress responsive and avoids repeated retries or stalled jobs when multiple manifests are processed back-to-back.
 
 ## Project Structure
 
@@ -94,4 +124,3 @@ If you prefer npm, replace `pnpm` with `npm`.
 
 - The database is migrated automatically on API startup.
 - The Docker setup includes an optional `seed` container for data seeding.
-
